@@ -1,0 +1,16 @@
+# Runtime
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0.30
+psycopg[binary]>=3.2
+alembic>=1.13
+pydantic>=2.7
+pydantic-settings>=2.3
+httpx>=0.27                # website retrieval (Part 4)
+beautifulsoup4>=4.12       # HTML parsing (Part 4)
+python-multipart>=0.0.9    # CSV upload (Part 4)
+langgraph>=1.3,<2         # agent orchestration (Parts 5–6)
+google-genai>=3.11,<4      # Gemini structured output (Parts 5–6)
+
+# Testing
+pytest>=8.2

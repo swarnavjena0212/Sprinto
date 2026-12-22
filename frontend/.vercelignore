@@ -1,0 +1,5 @@
+# Local settings stay local; NEXT_PUBLIC_BACKEND_URL is set in the Vercel project instead.
+.env.local
+.env*.local
+node_modules
+.next

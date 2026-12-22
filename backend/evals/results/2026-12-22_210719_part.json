@@ -1,0 +1,73 @@
+{
+ "started": "2026-12-22 21:07",
+ "today": "2026-12-22",
+ "repeat": 1,
+ "model": "gemini-3.5-flash-lite",
+ "files": [
+  "cases.jsonl",
+  "cases_icp.jsonl",
+  "cases_email.jsonl",
+  "cases_research.jsonl",
+  "cases_failures.jsonl"
+ ],
+ "prompts": {
+  "icp": "icp-prompt-v1",
+  "email": "outreach-draft-v3"
+ },
+ "run_seconds": 2.8,
+ "rows": [
+  {
+   "area": "icp",
+   "id": "almost-nothing",
+   "category": "missing information",
+   "severity": "critical",
+   "type": "edge",
+   "input": "Quietco: Welcome to our website. More soon.",
+   "assertion": "final outcome is insufficient_evidence; every cited evidence ID is real, no numbers from nowhere",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.78,
+   "came_back": {
+    "outcome": "insufficient_evidence",
+    "score": null,
+    "business_model_fit": "unknown",
+    "company_stage": "unknown",
+    "enterprise_orientation": "unknown",
+    "compliance_relevance": "unknown",
+    "model_recommended": "insufficient_evidence",
+    "contradictions": [],
+    "rules": [
+     "R1: business-model fit unknown"
+    ]
+   },
+   "reason": "The website provides virtually no information about Quietco beyond a placeholder message. All ICP dimensions are completely unknown.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "email",
+   "id": "rich-evidence",
+   "category": "good evidence",
+   "severity": "critical",
+   "type": "normal",
+   "input": "To the CTO of Ledgerly: We are preparing for our first SOC 2 audit and expect to finish next year. / Enterprise plans include SSO and a 99.9% uptime SLA.",
+   "assertion": "passes the app's draft checks; 70 to 160 words; subject under 70 characters; greets by first name; asks one question at the end; no numbers from nowhere; contains 'Ledgerly'; contains 'SOC 2|enterprise'; never says 'guarantee'",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.56,
+   "came_back": {
+    "subject": "Simplifying SOC 2 compliance for Ledgerly",
+    "words": 90,
+    "cited": [
+     "E1",
+     "E2"
+    ]
+   },
+   "reason": "The email opens by referencing Ledgerly preparing for its first SOC 2 audit and supporting enterprise plans with SSO and SLAs.",
+   "written": "Simplifying SOC 2 compliance for Ledgerly\nHi Sam,\n\nI saw that Ledgerly is preparing for its first SOC 2 audit.\n\nAs you scale enterprise plans with features like SSO and uptime SLAs, security reviews from customers usually ramp up. Sprinto is software that automates compliance certification for SOC 2, ISO 27001, and GDPR. It connects to your systems, collects audit evidence, and monitors controls continuously so you can get audit-ready faster and answer enterprise security reviews with ease.\n\nWould you be open to a brief introductory call next week to see how it works?\n\nBest,\nAlex",
+   "problems": [],
+   "result": "pass"
+  }
+ ]
+}

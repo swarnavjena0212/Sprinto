@@ -1,0 +1,186 @@
+{
+ "started": "2026-12-22 20:59",
+ "today": "2026-12-22",
+ "repeat": 1,
+ "model": "not used",
+ "files": [
+  "cases_research.jsonl"
+ ],
+ "prompts": {
+  "research": "rules"
+ },
+ "run_seconds": 0.0,
+ "rows": [
+  {
+   "area": "research",
+   "id": "full-page",
+   "category": "clear website",
+   "severity": "critical",
+   "type": "normal",
+   "input": "homepage: <html><head><title>Ledgerly</title><meta property='og:site_name' content='Ledgerly'><meta name='description' content='Ledgerly is an invoicing and payments platform for finance teams.'></head><body><h1>Payments and invoicing software</h1><p>Built for finance teams. Request a demo of our platform. Enterprise plans include SSO. Trusted by 300 companies.</p></body></html> / about: <body><p>We raised our Series B in May. We are a team of 120 employees.</p></body>",
+   "assertion": "name is Ledgerly; business_model is B2B SaaS; industry is Fintech; funding_stage is series_b; company_size is 120 employees (stated)",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "name": "Ledgerly",
+    "business_model": "B2B SaaS",
+    "industry": "Fintech",
+    "funding_stage": "series_b",
+    "company_size": "120 employees (stated)"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "research",
+   "id": "bare-page",
+   "category": "missing information",
+   "severity": "critical",
+   "type": "edge",
+   "input": "homepage: <html><head><title>Home</title></head><body><p>Coming soon.</p></body></html>",
+   "assertion": "name is left blank; description is left blank; industry is left blank; business_model is left blank; funding_stage is left blank; company_size is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "name": null,
+    "description": null,
+    "industry": null,
+    "business_model": null,
+    "funding_stage": null,
+    "company_size": null
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "research",
+   "id": "empty-page",
+   "category": "missing information",
+   "severity": "major",
+   "type": "failure",
+   "input": "homepage: ",
+   "assertion": "name is left blank; description is left blank; business_model is left blank; funding_stage is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "name": null,
+    "description": null,
+    "business_model": null,
+    "funding_stage": null
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "research",
+   "id": "error-page",
+   "category": "missing information",
+   "severity": "major",
+   "type": "failure",
+   "input": "homepage: <html><head><title>Just a moment...</title></head><body><h1>Access denied</h1></body></html>",
+   "assertion": "name is left blank; product_or_service is left blank; business_model is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "name": null,
+    "product_or_service": null,
+    "business_model": null
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "research",
+   "id": "seed-not-funding",
+   "category": "misleading words",
+   "severity": "major",
+   "type": "edge",
+   "input": "homepage: <html><head><title>Acme</title></head><body><p>Load seed data into your test database in one click.</p></body></html>",
+   "assertion": "funding_stage is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "funding_stage": null
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "research",
+   "id": "customers-funding",
+   "category": "misleading words",
+   "severity": "major",
+   "type": "edge",
+   "input": "homepage: <html><head><title>Acme</title></head><body><p>We help founders who just raised a Series A hire their first finance lead.</p></body></html>",
+   "assertion": "funding_stage is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "funding_stage": "series_a"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [
+    "funding_stage: expected nothing, got series_a"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "research",
+   "id": "people-not-staff",
+   "category": "misleading words",
+   "severity": "major",
+   "type": "edge",
+   "input": "homepage: <html><head><title>Acme</title></head><body><p>More than 5,000 people joined our webinar last spring.</p></body></html>",
+   "assertion": "company_size is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "company_size": "More than 5,000 employees (stated)"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [
+    "company_size: expected nothing, got More than 5,000 employees (stated)"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "research",
+   "id": "shop",
+   "category": "clear website",
+   "severity": "major",
+   "type": "normal",
+   "input": "homepage: <html><head><title>Mugs</title></head><body><p>Shop now. Free shipping on all mugs. Add to cart and go to checkout.</p></body></html>",
+   "assertion": "business_model is E-commerce; funding_stage is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "business_model": "E-commerce",
+    "funding_stage": null
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  }
+ ]
+}

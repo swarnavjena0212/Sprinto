@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design preview · Command Centre</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page:#e9e7e1; --shell:#f6f5f1; --card:#fff; --ink:#141414; --muted:#7b7a75; --line:rgba(0,0,0,.07);
+    --surface:#fff; --side:#fbfaf7; --frame:#111; --navon:#141414; --navon-ink:#fff; --tipbg:#141414;
+    --lime:#cfe86a; --lime-ink:#3f4a0c; --pink:#f3c4ea; --pink-ink:#6d2160; --orange:#ff6a2b; --r:22px;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Inter Tight",system-ui,sans-serif;background:var(--page);color:var(--ink);padding:28px;font-size:14px}
+  .frame{display:grid;grid-template-columns:232px 1fr 340px;background:var(--shell);border-radius:34px;overflow:hidden;
+    border:6px solid var(--frame);min-height:900px;max-width:1440px;margin:auto}
+  /* sidebar */
+  aside{background:var(--surface);padding:22px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin:2px 6px 22px}
+  .logo i{width:34px;height:34px;border-radius:10px;background:var(--orange);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+  .nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:999px;color:inherit;opacity:.92;font-weight:500}
+  .nav.on{background:var(--navon);color:var(--navon-ink)}
+  .nav svg{width:17px;height:17px;flex:none}
+  .group{font-size:12px;color:var(--muted);margin:18px 12px 6px;display:flex;justify-content:space-between}
+  .nav .n{margin-left:auto;font-size:11.5px;background:var(--pink);color:var(--pink-ink);padding:1px 8px;border-radius:99px;font-weight:600}
+  .nav.sub{padding-left:14px}
+  .nav .dot{width:7px;height:7px;border-radius:50%}
+  .cta{margin-top:auto;background:var(--navon);color:var(--navon-ink);border-radius:999px;padding:13px;text-align:center;font-weight:600}
+  /* centre */
+  main{padding:20px 26px 28px;display:flex;flex-direction:column;gap:22px}
+  .top{display:flex;align-items:center;gap:12px}
+  .search{flex:1;max-width:330px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:var(--muted)}
+  .ico{width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
+  .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+  .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px}
+  .hello{display:flex;align-items:flex-end;gap:34px}
+  h1{font-size:34px;font-weight:600;letter-spacing:-.02em}
+  .date{color:var(--muted);margin-top:6px}
+  .jump{margin-left:auto;display:flex;gap:28px}
+  .jump div{font-size:20px;font-weight:600}.jump sup{font-size:11px;color:var(--muted)}
+  .jump b{display:block;font-size:22px;font-weight:400;margin-bottom:6px}
+  h2{font-size:22px;font-weight:600;letter-spacing:-.01em}h2 sup{font-size:12px;color:var(--muted);font-weight:500}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .tile{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;min-height:132px}
+  .tile.lime{background:var(--lime)}.tile.pink{background:var(--pink)}
+  .tile .k{font-size:11.5px;color:var(--muted)}.tile.lime .k{color:var(--lime-ink)}.tile.pink .k{color:var(--pink-ink)}
+  .tile .t{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;line-height:1.2}
+  .tile .big{font-size:30px;font-weight:500;letter-spacing:-.02em}
+  .tile .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+  .stack{display:flex}.stack .av{width:26px;height:26px;font-size:10px;border:2px solid #fff;margin-left:-7px}.stack .av:first-child{margin-left:0}
+  .pill{font-size:12px;border:1px solid rgba(0,0,0,.12);border-radius:99px;padding:4px 10px;background:rgba(255,255,255,.55)}
+  .add{border:1.5px dashed rgba(0,0,0,.15);background:transparent;align-items:center;justify-content:center;color:#444;font-weight:500}
+  .list{background:transparent;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .tabs{display:flex;gap:6px;margin-top:12px}
+  .tab{padding:7px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:500;display:flex;gap:8px;align-items:center}
+  .tab.on{background:var(--navon);color:var(--navon-ink)}.tab span{font-size:11px;background:rgba(0,0,0,.07);border-radius:99px;padding:1px 7px}
+  .tab.on span{background:var(--navon-ink);color:var(--navon)}
+  .item{background:var(--surface);border-radius:18px;padding:13px 16px;display:grid;grid-template-columns:1.6fr .7fr .8fr .7fr 24px;align-items:center;gap:10px}
+  .crumb{font-size:11.5px;color:var(--muted)}.item b{font-weight:600}
+  .chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;justify-self:start}
+  .c-lime{background:var(--lime);color:var(--lime-ink)}.c-pink{background:var(--pink);color:var(--pink-ink)}.c-grey{background:#efeeea;color:#555}.c-or{background:#ffe1d3;color:#a13a0c}
+  /* right */
+  .side{border-left:1px solid var(--line);padding:20px 22px;display:flex;flex-direction:column;gap:14px;background:var(--side)}
+  .seg{display:flex;gap:6px;justify-content:flex-end}
+  .seg .tab{padding:8px 14px}
+  .stat{border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:center;position:relative;min-height:112px}
+  .stat .delta{position:absolute;top:12px;right:12px;font-size:11px;background:rgba(255,255,255,.6);border-radius:99px;padding:2px 8px;font-weight:600}
+  .stat h3{font-size:19px;font-weight:600}.stat p{color:rgba(0,0,0,.6)}
+  .week{background:var(--surface);border-radius:var(--r);padding:16px;flex:1;display:flex;flex-direction:column}
+  .week .hd{display:flex;justify-content:space-between;align-items:center}
+  .days{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:14px}
+  .days small{color:var(--muted);font-size:11px;display:block}.days b{font-size:20px;font-weight:600;display:inline-grid;place-items:center;width:40px;height:52px;border-radius:99px}
+  .days .today b{background:var(--pink)}
+  .cal{position:relative;flex:1;display:grid;grid-template-columns:repeat(5,1fr);margin-top:6px;min-height:330px;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 40px,var(--line) 40px 41px)}
+  .col{position:relative;border-left:1px dashed var(--line)}
+  .ev{position:absolute;left:22%;right:22%;border-radius:10px}
+  .tip{position:absolute;background:var(--tipbg);color:#fff;border-radius:12px;padding:8px 12px;font-size:18px;font-weight:600;z-index:2;white-space:nowrap}
+  .tip small{display:block;font-size:10.5px;font-weight:400;opacity:.7}
+  .total{margin-top:12px}.total b{font-size:22px}.total span{color:var(--muted);font-size:20px}
+  .note{max-width:1440px;margin:14px auto 0;color:#6b6a65;font-size:12.5px;text-align:center}
+
+  /* ---------- option B: Midnight lime (dark, after TaskLab's black cards) */
+  body[data-theme=b]{--page:#0d0d0d;--shell:#151515;--card:#1f1f1f;--surface:#1f1f1f;--side:#181818;--ink:#f2f2ee;--muted:#8d8d88;
+    --line:rgba(255,255,255,.08);--frame:#2a2a2a;--navon:#d7f25c;--navon-ink:#111;--lime:#d7f25c;--lime-ink:#2c3505;
+    --pink:#2b2b2b;--pink-ink:#d7f25c;--orange:#d7f25c;--tipbg:#d7f25c}
+  body[data-theme=b] .tip{color:#111}
+  body[data-theme=b] .tile.pink{background:#2b2b2b;color:#f2f2ee}
+  body[data-theme=b] .stat[style*="--pink"]{background:#2b2b2b!important;color:#f2f2ee}
+  body[data-theme=b] .stat p{color:#aaa}
+  body[data-theme=b] .stat[style*="--pink"] svg *{stroke:#d7f25c;fill:#d7f25c}
+  body[data-theme=b] .pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  body[data-theme=b] .tile.lime .pill{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.15)}
+  body[data-theme=b] .c-grey{background:#2b2b2b;color:#ccc}body[data-theme=b] .c-or{background:#3a2a14;color:#ffb46b}
+  body[data-theme=b] .c-pink{background:#2f3a10;color:#d7f25c}
+  body[data-theme=b] .av{color:#111}
+  body[data-theme=b] .tab span{background:rgba(255,255,255,.1)}
+
+  /* ---------- option C: Frosted glass (TaskLab's misty photo backdrop) */
+  body[data-theme=c]{--page:#cfd2d4;--shell:rgba(255,255,255,.38);--card:rgba(255,255,255,.72);--surface:rgba(255,255,255,.72);--side:rgba(255,255,255,.25);
+    --frame:rgba(255,255,255,.7);--lime:#d9f26b;--pink:#e7f6b8;--pink-ink:#3f4a0c;--orange:#141414;--navon:#141414;
+    background:linear-gradient(180deg,#b9bdc0 0%,#e4e5e3 45%,#f3f2ee 100%)}
+  body[data-theme=c] .frame{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-width:1.5px;box-shadow:0 30px 80px rgba(0,0,0,.12)}
+  body[data-theme=c] .tile,body[data-theme=c] .item,body[data-theme=c] .week,body[data-theme=c] aside{backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8)}
+  body[data-theme=c] .tile.pink{background:#141414;color:#fff}
+  body[data-theme=c] .tile.pink .k{color:#d9f26b}
+  body[data-theme=c] .tile.pink .pill{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+  body[data-theme=c] .stat[style*="--pink"]{background:#141414!important;color:#fff}
+  body[data-theme=c] .stat[style*="--pink"] p{color:#bbb}
+  body[data-theme=c] .stat[style*="--pink"] svg *{stroke:#d9f26b;fill:#d9f26b}
+  body[data-theme=c] .ev[style*="--orange"]{background:#141414!important}
+  body[data-theme=c] .days .today b{background:#d9f26b}
+
+  /* ---------- option D: Candy pop (Projector's pink page, bolder colour) */
+  body[data-theme=d]{--page:#f4b6e6;--shell:#fffaf5;--card:#fff;--lime:#b9d14a;--lime-ink:#2f3a06;--pink:#ffcff0;--pink-ink:#7a1f68;
+    --orange:#ff5a1f;--navon:#ff5a1f;--navon-ink:#fff;--frame:#1a1a1a;--side:#fff4ec}
+  body[data-theme=d] h1{font-size:40px;font-weight:700;letter-spacing:-.03em}
+  body[data-theme=d] h2{font-weight:700}
+  body[data-theme=d] .tile{box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(255,90,31,.06)}
+  body[data-theme=d] .tile.lime{background:#b9d14a}
+  body[data-theme=d] .stat[style*="--lime"]{background:#ff5a1f!important;color:#fff}
+  body[data-theme=d] .stat[style*="--lime"] p{color:rgba(255,255,255,.85)}
+  body[data-theme=d] .stat[style*="--lime"] svg{stroke:#fff}
+  body[data-theme=d] .days .today b{background:#ff5a1f;color:#fff}
+
+  body[data-theme=b] .stat[style*="--lime"]{color:#111}body[data-theme=b] .stat[style*="--lime"] p{color:#3d4510}
+  body[data-theme=b] .stat .delta{color:#111}
+  body[data-theme=c] .tile.pink .av{color:#111}
+  .week .hd h2{white-space:nowrap}
+  /* ---------- switcher */
+  .switch{max-width:1440px;margin:0 auto 14px;display:flex;gap:8px;align-items:center;font-size:13px}
+  .switch button{font:inherit;border:1px solid rgba(0,0,0,.15);background:#fff;border-radius:99px;padding:7px 14px;cursor:pointer}
+  .switch button.on{background:#141414;color:#fff;border-color:#141414}
+  body[data-theme=b] .switch, body[data-theme=b] .note{color:#aaa}
+</style>
+</head>
+<body data-theme="a">
+<div class="switch"><b style="margin-right:6px">Option:</b>
+  <button data-t="a" class="on">A · Warm lime &amp; pink</button>
+  <button data-t="b">B · Midnight lime</button>
+  <button data-t="c">C · Frosted glass</button>
+  <button data-t="d">D · Candy pop</button>
+</div>
+<div class="frame">
+  <aside>
+    <div class="logo"><i>✦</i>Sprinto AI</div>
+    <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Command Centre</div>
+    <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>Agent Activity</div>
+    <div class="group">Find leads <span>+</span></div>
+    <div class="nav sub"><span class="dot" style="background:#141414"></span>Company Discovery</div>
+    <div class="nav sub"><span class="dot" style="background:var(--lime)"></span>ICP Qualification</div>
+    <div class="nav sub"><span class="dot" style="background:var(--orange)"></span>Buying Signals</div>
+    <div class="nav sub"><span class="dot" style="background:#9aa"></span>Research Explorer</div>
+    <div class="nav sub"><span class="dot" style="background:var(--pink)"></span>Contact Intelligence</div>
+    <div class="group">Reply agent <span>+</span></div>
+    <div class="nav sub" style="background:var(--pink)"><span class="dot" style="background:var(--pink-ink)"></span>Outreach Review<span class="n" style="background:#fff">4</span></div>
+    <div class="nav sub"><span class="dot" style="background:var(--lime-ink)"></span>Conversations<span class="n">3</span></div>
+    <div class="nav sub"><span class="dot" style="background:var(--orange)"></span>Meetings</div>
+    <div class="group">Workspace</div>
+    <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 1.2 14H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 1.2V1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 3 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</div>
+    <div class="cta">+ Discover companies</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div class="search">⌕&nbsp; Search companies, domains…</div>
+      <div class="ico">⚙</div><div class="ico">🔔</div>
+      <div class="who">Growth Lead <span class="av" style="background:var(--lime)">GL</span></div>
+    </div>
+
+    <div class="hello">
+      <div><h1>Good afternoon!</h1><div class="date">Monday, 21 December 2026</div></div>
+      <div class="jump"><div><b>↗</b>Companies<sup> (42)</sup></div><div><b>↗</b>Drafts<sup> (4)</sup></div></div>
+    </div>
+
+    <section>
+      <h2>Pipeline <sup>(3)</sup></h2>
+      <div class="row">
+        <div class="tile"><div class="k">Discovery</div><div class="t">Companies found<span class="big">42</span></div>
+          <div class="foot"><div class="stack"><span class="av" style="background:#ffe1d3">PH</span><span class="av" style="background:var(--pink)">NP</span><span class="av" style="background:var(--lime)">BD</span></div><span class="pill">◷ 2 running</span></div></div>
+        <div class="tile lime"><div class="k">ICP qualification</div><div class="t">Fit the ICP<span class="big">67%</span></div>
+          <div class="foot"><div class="stack"><span class="av" style="background:#fff">AF</span><span class="av" style="background:#fff">QH</span><span class="av" style="background:#fff">KL</span></div><span class="pill">28 of 42</span></div></div>
+        <div class="tile add">⊕<br>Discover more</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Reply agent <sup>(3)</sup></h2>
+      <div class="row">
+        <div class="tile pink"><div class="k">Northwind Pay · Priya Raman</div><div class="t">Times offered, waiting<span class="big">A·B·C</span></div>
+          <div class="foot"><span class="av" style="background:#fff">PR</span><span class="pill">◷ 2 d left</span></div></div>
+        <div class="tile"><div class="k">Brightline Data · Elena Varga</div><div class="t">Counter-proposed → booked<span class="big">Fri</span></div>
+          <div class="foot"><span class="av" style="background:var(--lime)">EV</span><span class="pill">15:00 IST</span></div></div>
+        <div class="tile"><div class="k">Fennel Logistics · Tom Becker</div><div class="t">Went silent, handed to you<span class="big">!</span></div>
+          <div class="foot"><span class="av" style="background:#ffe1d3">TB</span><span class="pill">Needs follow-up</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Outreach <sup>(4)</sup></h2>
+      <div class="tabs"><div class="tab on">To review <span>4</span></div><div class="tab">Sent <span>12</span></div><div class="tab">Replied <span>3</span></div><div class="tab">Handed off <span>2</span></div></div>
+      <div class="list">
+        <div class="item"><div><div class="crumb">Fintech · SOC 2 hiring signal</div><b>Atlas Freight · Sara Okafor</b></div><span class="chip c-lime">Score 86</span><span class="crumb">2 citations</span><span class="crumb">Dec 21</span><span>⋯</span></div>
+        <div class="item"><div><div class="crumb">Healthtech · ISO 27001 page</div><b>Kestrel Labs · Ravi Shah</b></div><span class="chip c-pink">Score 74</span><span class="crumb">3 citations</span><span class="crumb">Dec 21</span><span>⋯</span></div>
+        <div class="item"><div><div class="crumb">Data & Analytics · Trust centre</div><b>PostHog · Security lead</b></div><span class="chip c-grey">Score 69</span><span class="crumb">2 citations</span><span class="crumb">Dec 20</span><span>⋯</span></div>
+        <div class="item"><div><div class="crumb">Logistics · Enterprise deals</div><b>Quarry Health · Marcus Lee</b></div><span class="chip c-or">Not interested</span><span class="crumb">closed</span><span class="crumb">Dec 20</span><span>⋯</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="side">
+    <div class="seg"><div class="tab">Today</div><div class="tab">Handed off <span>2</span></div><div class="tab on">Pipeline</div></div>
+    <div class="stat" style="background:var(--lime)"><span class="delta">+3%</span>
+      <svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"><path d="M2 30c6-18 9-18 12 0s7 6 10-12 6-20 10 4 6 10 10-6 6-12 10 0 6 8 8 0"/></svg>
+      <div><h3>Reply rate</h3><p>25% of sent</p></div></div>
+    <div class="stat" style="background:var(--pink)"><span class="delta">+2</span>
+      <svg width="64" height="64" viewBox="0 0 64 64"><g stroke="#141414" stroke-width="2.2" stroke-linecap="round">
+        <script>/* dial ticks drawn below */</script></g>
+        <text x="32" y="37" text-anchor="middle" font-size="13" font-weight="700" font-family="Inter Tight">3</text></svg>
+      <div><h3>Meetings booked</h3><p>by the agent this week</p></div></div>
+    <div class="week">
+      <div class="hd"><h2 style="font-size:18px">This week's meetings</h2><span class="pill">‹ Dec 21–25 ›</span></div>
+      <div class="days"><div class="today"><small>Mon</small><b>21</b></div><div><small>Tue</small><b>22</b></div><div><small>Wed</small><b>23</b></div><div><small>Thu</small><b>24</b></div><div><small>Fri</small><b>25</b></div></div>
+      <div class="cal">
+        <div class="col"><div class="ev" style="top:40px;height:40px;background:var(--lime)"></div><div class="ev" style="top:210px;height:36px;background:var(--pink)"></div></div>
+        <div class="col"><div class="ev" style="top:120px;height:60px;background:var(--orange)"></div><div class="ev" style="top:250px;height:40px;background:var(--lime)"></div></div>
+        <div class="col"><div class="ev" style="top:70px;height:44px;background:var(--pink)"></div><div class="ev" style="top:170px;height:70px;background:repeating-linear-gradient(135deg,var(--orange) 0 6px,#ff9a6e 6px 12px)"></div>
+          <div class="tip" style="top:120px;left:-30px">17:30<small>Northwind Pay intro</small></div></div>
+        <div class="col"><div class="ev" style="top:30px;height:36px;background:var(--lime)"></div><div class="ev" style="top:150px;height:50px;background:var(--pink)"></div></div>
+        <div class="col"><div class="ev" style="top:200px;height:44px;background:var(--orange)"></div><div class="ev" style="top:90px;height:36px;background:var(--lime)"></div></div>
+      </div>
+      <div class="total">Total booked:<br><b>5 meetings</b> <span>· 2.5 h</span></div>
+    </div>
+  </div>
+</div>
+<p class="note">Design preview only — sample numbers, not wired to the app.</p>
+<script>
+  // tick dial for the "Meetings booked" card
+  const g=document.querySelector('.stat:nth-of-type(3) g, .side .stat:nth-child(3) g');
+  for(let i=0;i<40;i++){const a=i/40*Math.PI*2,on=i<24,r1=on?18:21,r2=28;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',32+Math.cos(a)*r1);l.setAttribute('y1',32+Math.sin(a)*r1);
+    l.setAttribute('x2',32+Math.cos(a)*r2);l.setAttribute('y2',32+Math.sin(a)*r2);
+    if(!on)l.setAttribute('opacity','.35');g.appendChild(l);}
+  const pick=t=>{document.body.dataset.theme=t;document.querySelectorAll('.switch button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));history.replaceState(null,'','#'+t)};
+  document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>pick(b.dataset.t));
+  if(/^#[abcd]$/.test(location.hash))pick(location.hash.slice(1));
+</script>
+</body>
+</html>

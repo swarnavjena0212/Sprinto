@@ -1,0 +1,57 @@
+{
+ "started": "2026-12-22 21:19",
+ "today": "2026-12-22",
+ "repeat": 1,
+ "model": "not used",
+ "files": [
+  "cases_research.jsonl"
+ ],
+ "prompts": {
+  "research": "rules"
+ },
+ "run_seconds": 0.0,
+ "rows": [
+  {
+   "area": "research",
+   "id": "customers-funding",
+   "category": "misleading words",
+   "severity": "major",
+   "type": "edge",
+   "input": "homepage: <html><head><title>Acme</title></head><body><p>We help founders who just raised a Series A hire their first finance lead.</p></body></html>",
+   "assertion": "funding_stage is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "funding_stage": "series_a"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [
+    "funding_stage: expected nothing, got series_a"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "research",
+   "id": "people-not-staff",
+   "category": "misleading words",
+   "severity": "major",
+   "type": "edge",
+   "input": "homepage: <html><head><title>Acme</title></head><body><p>More than 5,000 people joined our webinar last spring.</p></body></html>",
+   "assertion": "company_size is left blank",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "company_size": "More than 5,000 employees (stated)"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [
+    "company_size: expected nothing, got More than 5,000 employees (stated)"
+   ],
+   "result": "fail"
+  }
+ ]
+}

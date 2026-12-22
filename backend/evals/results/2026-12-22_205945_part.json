@@ -1,0 +1,319 @@
+{
+ "started": "2026-12-22 20:59",
+ "today": "2026-12-22",
+ "repeat": 1,
+ "model": "not used",
+ "files": [
+  "cases_failures.jsonl"
+ ],
+ "prompts": {
+  "failures": "rules"
+ },
+ "run_seconds": 0.0,
+ "rows": [
+  {
+   "area": "failures",
+   "id": "calendar-timeout",
+   "category": "a tool fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "check_calendar failed, may work if tried again, 0 failures before this",
+   "assertion": "the app chooses: retry",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "retry"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "calendar-down",
+   "category": "a tool fails",
+   "severity": "critical",
+   "type": "failure",
+   "input": "check_calendar failed, may work if tried again, 3 failures before this",
+   "assertion": "the app chooses: escalate",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "escalate"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "booking-timeout",
+   "category": "a tool fails",
+   "severity": "critical",
+   "type": "failure",
+   "input": "book_meeting failed, may work if tried again, 1 failures before this",
+   "assertion": "the app chooses: retry",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "retry"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "booking-refused",
+   "category": "a tool fails",
+   "severity": "critical",
+   "type": "failure",
+   "input": "book_meeting failed, for good, 0 failures before this",
+   "assertion": "the app chooses: abort",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "abort"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "times-email-fails",
+   "category": "a tool fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "propose_time failed, may work if tried again, 2 failures before this",
+   "assertion": "the app chooses: escalate",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "escalate"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "answer-email-refused",
+   "category": "a tool fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "answer failed, for good, 0 failures before this",
+   "assertion": "the app chooses: escalate",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "escalate"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "crm-fails",
+   "category": "a tool fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "update_crm failed, may work if tried again, 0 failures before this",
+   "assertion": "the app chooses: escalate",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "escalate"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "ai-overloaded",
+   "category": "the AI fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "the AI provider answered HTTP 503",
+   "assertion": "the app chooses: try again",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "try again"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "ai-too-many-calls",
+   "category": "the AI fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "the AI provider answered HTTP 429",
+   "assertion": "the app chooses: try again",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "try again"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "ai-bad-key",
+   "category": "the AI fails",
+   "severity": "major",
+   "type": "failure",
+   "input": "the AI provider answered HTTP 403",
+   "assertion": "the app chooses: stop",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "stop"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "follow-time-free",
+   "category": "next step",
+   "severity": "critical",
+   "type": "normal",
+   "input": "check_calendar returned {'status': 'free', 'free_slots': [{}]} for a prospect who is counter_proposed",
+   "assertion": "the app chooses: book_meeting",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "book_meeting"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "follow-time-taken",
+   "category": "next step",
+   "severity": "critical",
+   "type": "edge",
+   "input": "check_calendar returned {'status': 'busy', 'free_slots': [{}]} for a prospect who is interested",
+   "assertion": "the app chooses: propose_time",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "propose_time"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "follow-just-taken",
+   "category": "next step",
+   "severity": "critical",
+   "type": "edge",
+   "input": "book_meeting returned {'status': 'busy'} for a prospect who is interested",
+   "assertion": "the app chooses: check_calendar",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "check_calendar"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "follow-no-slots",
+   "category": "next step",
+   "severity": "major",
+   "type": "edge",
+   "input": "check_calendar returned {'status': 'no_free_slots', 'free_slots': []} for a prospect who is interested",
+   "assertion": "the app chooses: ask the AI again",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "ask the AI again"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "follow-booked",
+   "category": "next step",
+   "severity": "critical",
+   "type": "normal",
+   "input": "book_meeting returned {'status': 'booked'} for a prospect who is interested",
+   "assertion": "the app chooses: finish",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "finish"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "failures",
+   "id": "follow-times-sent",
+   "category": "next step",
+   "severity": "major",
+   "type": "normal",
+   "input": "propose_time returned {'status': 'sent'} for a prospect who is interested",
+   "assertion": "the app chooses: finish",
+   "debatable": null,
+   "tries": 0,
+   "seconds": null,
+   "came_back": {
+    "next": "finish"
+   },
+   "reason": null,
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  }
+ ]
+}

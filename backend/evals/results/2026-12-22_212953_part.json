@@ -1,0 +1,99 @@
+{
+ "started": "2026-12-22 21:29",
+ "today": "2026-12-22",
+ "repeat": 1,
+ "model": "gemini-3.5-flash-lite",
+ "files": [
+  "cases.jsonl"
+ ],
+ "prompts": {
+  "replies": "reply-agent-tools-v5"
+ },
+ "run_seconds": 22.1,
+ "rows": [
+  {
+   "area": "replies",
+   "id": "move-15",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Can we move my meeting by 15 minutes?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 5.54,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 15
+   },
+   "reason": "The prospect asked to move the booked meeting by 15 minutes.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-half-hour-later",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Something came up. Could you push our call half an hour later?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.45,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 30
+   },
+   "reason": "The prospect asked to move the booked meeting by 30 minutes, so we check if the new slot is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-hour-earlier",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Any chance we could start an hour earlier?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T14:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.66,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T14:00"
+   },
+   "reason": "The prospect asked to move the meeting an hour earlier, so we need to check if that time is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-20-hinglish",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Hi, thoda late ho jaunga. Meeting 20 min baad rakh sakte hain kya?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:20:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.39,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 20
+   },
+   "reason": "The prospect asked to move the booked meeting 20 minutes later.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  }
+ ]
+}

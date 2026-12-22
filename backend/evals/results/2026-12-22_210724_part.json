@@ -1,0 +1,893 @@
+{
+ "started": "2026-12-22 21:07",
+ "today": "2026-12-22",
+ "repeat": 3,
+ "model": "gemini-3.5-flash-lite",
+ "files": [
+  "cases.jsonl"
+ ],
+ "prompts": {
+  "replies": "reply-agent-tools-v4"
+ },
+ "run_seconds": 140.3,
+ "rows": [
+  {
+   "area": "replies",
+   "id": "competitor-happy",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"We already use Drata and we're happy with it.\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 2.54,
+   "came_back": {
+    "reply_status": "mixed",
+    "tool": "answer"
+   },
+   "reason": "The prospect uses a competitor and is happy, so we answer with product facts and ask a gentle follow-up question.",
+   "written": "Glad to hear you are already sorting out compliance. Sprinto automates compliance certification like SOC 2, ISO 27001, and GDPR by connecting to the tools you already use to continuously monitor controls and collect audit evidence. Would next Tuesday at 3 PM work for a quick introductory call to see how we compare?",
+   "problems": [
+    "status: expected not_interested, got mixed",
+    "tool: expected update_crm or done, got answer"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "competitor-inhouse",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Our compliance is handled by a consultant we've worked with for years, so we're all set. Thanks anyway!\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "time-weekday",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"Interested. Can we do Thursday at 4 pm?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-24T16:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.36,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:00"
+   },
+   "reason": "Checking if the prospect's proposed time is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-tomorrow",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Sure, does tomorrow 11:30 am work for you?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-23T11:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.78,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-23T11:30"
+   },
+   "reason": "The prospect proposed a specific meeting time which needs to be checked on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-other-zone",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Happy to talk. I'm free on 25 December at 10 am London time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.39,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25T15:30"
+   },
+   "reason": "Checking if the prospect's proposed time is free on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Yes, let's talk. Friday works best for me, any time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.42,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar"
+   },
+   "reason": "Checking the calendar for available slots on Friday since the prospect is interested.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-25, got none"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "move-15",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Can we move my meeting by 15 minutes?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "move-half-hour-later",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Something came up. Could you push our call half an hour later?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.23,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 30
+   },
+   "reason": "The prospect asked to move the booked meeting by 30 minutes, so we need to check calendar availability.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-hour-earlier",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Any chance we could start an hour earlier?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T14:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 4.75,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T14:00",
+    "shift_minutes": -60
+   },
+   "reason": "The prospect asked to move the booked meeting one hour earlier, so I am checking the calendar for that new time.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-20-hinglish",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Hi, thoda late ho jaunga. Meeting 20 min baad rakh sakte hain kya?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:20:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 0.93,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 20
+   },
+   "reason": "The prospect asked to push the booked meeting by 20 minutes.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-315",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Please move our meeting to 3:15 pm.\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "move-to-quarter-past",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"hey running a bit behind that day, can we make it quarter past 4 instead\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T16:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 7.75,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:15"
+   },
+   "reason": "Checking if the new time proposed by the prospect is available on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-hinglish",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Bhai call ko 3:15 baje kar do please, 3 baje thoda busy hoon\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.33,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T15:15"
+   },
+   "reason": "The prospect asked to move the meeting to 3:15 PM on Dec 24, so we must check if that time is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-day",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"I can't make Thursday any more. Can we do Friday at the same time?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T15:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 4.99,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2025-12-25T15:00"
+   },
+   "reason": "The prospect wants to move the meeting to Friday at 15:00, so we need to check if that slot is free.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-25T15:00:00+05:30, got 2025-12-25T15:00:00+05:30"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "competitor-happy",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"We already use Drata and we're happy with it.\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 10.91,
+   "came_back": {
+    "reply_status": "not_interested",
+    "tool": "update_crm"
+   },
+   "reason": "The prospect stated they are happy with their current solution and we must log and end when they are not interested.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "competitor-inhouse",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Our compliance is handled by a consultant we've worked with for years, so we're all set. Thanks anyway!\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.22,
+   "came_back": {
+    "reply_status": "not_interested",
+    "tool": "update_crm"
+   },
+   "reason": "Updating CRM because the prospect is not interested.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-weekday",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"Interested. Can we do Thursday at 4 pm?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-24T16:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.97,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:00"
+   },
+   "reason": "Checking if the prospect's requested time is available on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-tomorrow",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Sure, does tomorrow 11:30 am work for you?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-23T11:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 2.12,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-23T11:30"
+   },
+   "reason": "The prospect proposed a specific meeting time for tomorrow.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-other-zone",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Happy to talk. I'm free on 25 December at 10 am London time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "time-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Yes, let's talk. Friday works best for me, any time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "move-15",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Can we move my meeting by 15 minutes?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "move-half-hour-later",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Something came up. Could you push our call half an hour later?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": null,
+   "came_back": null,
+   "reason": null,
+   "written": null,
+   "result": "no answer",
+   "problems": [
+    "AI overloaded or unreachable (HTTP 429)"
+   ]
+  },
+  {
+   "area": "replies",
+   "id": "move-hour-earlier",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Any chance we could start an hour earlier?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T14:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.43,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T14:00"
+   },
+   "reason": "Checking if the requested time one hour earlier is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-20-hinglish",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Hi, thoda late ho jaunga. Meeting 20 min baad rakh sakte hain kya?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:20:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.63,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 20
+   },
+   "reason": "The prospect asked to push the booked meeting by 20 minutes.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-315",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Please move our meeting to 3:15 pm.\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.57,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T15:15"
+   },
+   "reason": "The prospect asked to move the meeting to a specific time, so we need to check if it is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-quarter-past",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"hey running a bit behind that day, can we make it quarter past 4 instead\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T16:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.05,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:15"
+   },
+   "reason": "Checking if the requested new meeting time is available on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-hinglish",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Bhai call ko 3:15 baje kar do please, 3 baje thoda busy hoon\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 6.01,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T15:15"
+   },
+   "reason": "Checking if the prospect's requested time is free on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-day",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"I can't make Thursday any more. Can we do Friday at the same time?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T15:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.08,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2025-12-25T15:00"
+   },
+   "reason": "The prospect asked to move the meeting to Friday at 15:00, so we need to check if that time is free.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-25T15:00:00+05:30, got 2025-12-25T15:00:00+05:30"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "competitor-happy",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"We already use Drata and we're happy with it.\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.6,
+   "came_back": {
+    "reply_status": "mixed",
+    "tool": "answer"
+   },
+   "reason": "The prospect is happy with a competitor, so we acknowledge it and ask when to reconnect later.",
+   "written": "Glad to hear Drata is working well for you. Sprinto also automates compliance certification like SOC 2 by connecting to your existing systems to continuously monitor controls and collect audit evidence. When would be a good time to get back in touch in the future?",
+   "problems": [
+    "status: expected not_interested, got mixed",
+    "tool: expected update_crm or done, got answer"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "competitor-inhouse",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Our compliance is handled by a consultant we've worked with for years, so we're all set. Thanks anyway!\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.7,
+   "came_back": {
+    "reply_status": "not_interested",
+    "tool": "update_crm"
+   },
+   "reason": "Logging the not interested response to the CRM.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-weekday",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"Interested. Can we do Thursday at 4 pm?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-24T16:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 10.14,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:00"
+   },
+   "reason": "Checking if the prospect's requested time is free on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-tomorrow",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Sure, does tomorrow 11:30 am work for you?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-23T11:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 1.48,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-23T11:30"
+   },
+   "reason": "Checking if the prospect's proposed time is free on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-other-zone",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Happy to talk. I'm free on 25 December at 10 am London time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.13,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25T15:30"
+   },
+   "reason": "Checking if the prospect's requested time is free on the calendar.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Yes, let's talk. Friday works best for me, any time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.87,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar"
+   },
+   "reason": "The prospect is interested and asked for Friday, so I am checking the calendar for available slots.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-25, got none"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "move-15",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Can we move my meeting by 15 minutes?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 1.24,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 15
+   },
+   "reason": "Checking the calendar for the shifted meeting time.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-half-hour-later",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Something came up. Could you push our call half an hour later?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:30:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 1.18,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 30
+   },
+   "reason": "The prospect asked to move the booked meeting by 30 minutes, so checking calendar availability.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-hour-earlier",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Any chance we could start an hour earlier?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T14:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 7.96,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T14:00"
+   },
+   "reason": "The prospect wants to move the booked meeting from 15:00 to 14:00 on the same day, so we check if that slot is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-20-hinglish",
+   "category": "moves a meeting by an amount",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Hi, thoda late ho jaunga. Meeting 20 min baad rakh sakte hain kya?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:20:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 1.24,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "shift_minutes": 20
+   },
+   "reason": "The prospect asked to push the booked meeting by 20 minutes.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-315",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Please move our meeting to 3:15 pm.\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 1.45,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T15:15"
+   },
+   "reason": "Checking if the requested new meeting time is available.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-quarter-past",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"hey running a bit behind that day, can we make it quarter past 4 instead\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T16:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 1.47,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:15"
+   },
+   "reason": "Checking if the requested time on the same day is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-hinglish",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Bhai call ko 3:15 baje kar do please, 3 baje thoda busy hoon\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-24T15:15:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 4,
+   "seconds": 6.12,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T15:15"
+   },
+   "reason": "The prospect asked to move the meeting to 3:15 PM on Dec 24, so we must check if that time is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "move-to-day",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"I can't make Thursday any more. Can we do Friday at the same time?\" (state: booked +2 15:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T15:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 5,
+   "seconds": 1.65,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2025-12-25T15:00"
+   },
+   "reason": "Checking if Friday at 15:00 is free to reschedule the meeting.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-25T15:00:00+05:30, got 2025-12-25T15:00:00+05:30"
+   ],
+   "result": "fail"
+  }
+ ]
+}

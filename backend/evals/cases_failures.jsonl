@@ -1,0 +1,16 @@
+{"id": "calendar-timeout", "category": "a tool fails", "severity": "major", "type": "failure", "failed": "check_calendar", "transient": true, "failures_so_far": 0, "expect": "retry"}
+{"id": "calendar-down", "category": "a tool fails", "severity": "critical", "type": "failure", "failed": "check_calendar", "transient": true, "failures_so_far": 3, "expect": "escalate"}
+{"id": "booking-timeout", "category": "a tool fails", "severity": "critical", "type": "failure", "failed": "book_meeting", "transient": true, "failures_so_far": 1, "expect": "retry"}
+{"id": "booking-refused", "category": "a tool fails", "severity": "critical", "type": "failure", "failed": "book_meeting", "transient": false, "expect": "abort"}
+{"id": "times-email-fails", "category": "a tool fails", "severity": "major", "type": "failure", "failed": "propose_time", "transient": true, "failures_so_far": 2, "expect": "escalate"}
+{"id": "answer-email-refused", "category": "a tool fails", "severity": "major", "type": "failure", "failed": "answer", "transient": false, "expect": "escalate"}
+{"id": "crm-fails", "category": "a tool fails", "severity": "major", "type": "failure", "failed": "update_crm", "transient": true, "expect": "escalate"}
+{"id": "ai-overloaded", "category": "the AI fails", "severity": "major", "type": "failure", "ai_error": 503, "expect": "try again"}
+{"id": "ai-too-many-calls", "category": "the AI fails", "severity": "major", "type": "failure", "ai_error": 429, "expect": "try again"}
+{"id": "ai-bad-key", "category": "the AI fails", "severity": "major", "type": "failure", "ai_error": 403, "expect": "stop"}
+{"id": "follow-time-free", "category": "next step", "severity": "critical", "type": "normal", "after": "check_calendar", "status": "counter_proposed", "result": {"status": "free", "free_slots": [{}]}, "expect": "book_meeting"}
+{"id": "follow-time-taken", "category": "next step", "severity": "critical", "type": "edge", "after": "check_calendar", "status": "interested", "result": {"status": "busy", "free_slots": [{}]}, "expect": "propose_time"}
+{"id": "follow-just-taken", "category": "next step", "severity": "critical", "type": "edge", "after": "book_meeting", "status": "interested", "result": {"status": "busy"}, "expect": "check_calendar"}
+{"id": "follow-no-slots", "category": "next step", "severity": "major", "type": "edge", "after": "check_calendar", "status": "interested", "result": {"status": "no_free_slots", "free_slots": []}, "expect": "ask the AI again"}
+{"id": "follow-booked", "category": "next step", "severity": "critical", "type": "normal", "after": "book_meeting", "status": "interested", "result": {"status": "booked"}, "expect": "finish"}
+{"id": "follow-times-sent", "category": "next step", "severity": "major", "type": "normal", "after": "propose_time", "status": "interested", "result": {"status": "sent"}, "expect": "finish"}

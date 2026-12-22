@@ -1,0 +1,99 @@
+{
+ "started": "2026-12-22 21:33",
+ "today": "2026-12-22",
+ "repeat": 2,
+ "model": "gemini-3.5-flash-lite",
+ "files": [
+  "cases.jsonl"
+ ],
+ "prompts": {
+  "replies": "reply-agent-tools-v6"
+ },
+ "run_seconds": 33.5,
+ "rows": [
+  {
+   "area": "replies",
+   "id": "time-weekday",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"Interested. Can we do Thursday at 4 pm?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-24T16:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 4.81,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:00"
+   },
+   "reason": "The prospect proposed a specific time and date for a call.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Yes, let's talk. Friday works best for me, any time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 5.18,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25"
+   },
+   "reason": "The prospect is interested and requested Friday, so checking calendar slots for that day.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-weekday",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"Interested. Can we do Thursday at 4 pm?\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-24T16:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 9.29,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-24T16:00"
+   },
+   "reason": "The prospect proposed a specific meeting time so we must check if it is available.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "time-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Yes, let's talk. Friday works best for me, any time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-25; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.15,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25"
+   },
+   "reason": "The prospect is interested and requested Friday, so we check the calendar for that day.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  }
+ ]
+}

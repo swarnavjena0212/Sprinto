@@ -1,0 +1,556 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Apple system palette. Tailwind's colour names are kept (so status meaning stays intact in every
+ * component) but their values are Apple's: neutral greys, blue accent, system green/orange/red/
+ * cyan/purple. Shades 600+ are darkened enough to pass WCAG AA as text on white.
+ */
+@theme {
+  --color-slate-50: #fbfbfd;
+  --color-slate-100: #f5f5f7;
+  --color-slate-200: #e8e8ed;
+  --color-slate-300: #d2d2d7;
+  --color-slate-400: #aeaeb2;
+  --color-slate-500: #76767b;
+  --color-slate-600: #636366;
+  --color-slate-700: #48484a;
+  --color-slate-800: #2c2c2e;
+  --color-slate-900: #1d1d1f;
+  --color-slate-950: #111113;
+  --color-indigo-50: #f0f6ff;
+  --color-indigo-100: #e0edff;
+  --color-indigo-200: #c2dcff;
+  --color-indigo-300: #94c2ff;
+  --color-indigo-400: #5aa2ff;
+  --color-indigo-500: #1a84ff;
+  --color-indigo-600: #0071e3;
+  --color-indigo-700: #0062c4;
+  --color-indigo-800: #004f9e;
+  --color-indigo-900: #003d7a;
+  --color-indigo-950: #002651;
+  --color-emerald-50: #effbf2;
+  --color-emerald-100: #dcf6e3;
+  --color-emerald-200: #b6ecc5;
+  --color-emerald-300: #84dd9f;
+  --color-emerald-400: #4ccb73;
+  --color-emerald-500: #34c759;
+  --color-emerald-600: #248a3d;
+  --color-emerald-700: #1d7233;
+  --color-emerald-800: #185c2a;
+  --color-emerald-900: #134a22;
+  --color-emerald-950: #0a2a13;
+  --color-amber-50: #fff7ec;
+  --color-amber-100: #ffedd3;
+  --color-amber-200: #ffd9a6;
+  --color-amber-300: #ffbf6b;
+  --color-amber-400: #ffa733;
+  --color-amber-500: #ff9500;
+  --color-amber-600: #d97400;
+  --color-amber-700: #a85700;
+  --color-amber-800: #864500;
+  --color-amber-900: #6b3800;
+  --color-amber-950: #3d1f00;
+  --color-rose-50: #fff1f0;
+  --color-rose-100: #ffe2df;
+  --color-rose-200: #ffc5bf;
+  --color-rose-300: #ff9a91;
+  --color-rose-400: #ff6a5f;
+  --color-rose-500: #ff3b30;
+  --color-rose-600: #e0281e;
+  --color-rose-700: #c01d14;
+  --color-rose-800: #9c1710;
+  --color-rose-900: #7d140e;
+  --color-rose-950: #460805;
+  --color-sky-50: #eefaff;
+  --color-sky-100: #d9f2fd;
+  --color-sky-200: #b3e5fb;
+  --color-sky-300: #7fd3f7;
+  --color-sky-400: #46bdf0;
+  --color-sky-500: #32ade6;
+  --color-sky-600: #1c8fc4;
+  --color-sky-700: #17739f;
+  --color-sky-800: #145d80;
+  --color-sky-900: #114c69;
+  --color-sky-950: #0a2f42;
+  --color-violet-50: #f8f1fd;
+  --color-violet-100: #f1e3fb;
+  --color-violet-200: #e2c6f6;
+  --color-violet-300: #cd9eef;
+  --color-violet-400: #bd75e6;
+  --color-violet-500: #af52de;
+  --color-violet-600: #9440c4;
+  --color-violet-700: #7a33a3;
+  --color-violet-800: #632a85;
+  --color-violet-900: #50236b;
+  --color-violet-950: #301040;
+  --color-teal-500: #30b0c7;
+  --color-teal-600: #1f8da1;
+  --color-cyan-400: #46bdf0;
+  --color-cyan-700: #17739f;
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: rgb(255 255 255 / 0.86);
+  --popover-foreground: #1d1d1f;
+  --primary: #0071e3;
+  --primary-foreground: #ffffff;
+  --secondary: #e8e8ed;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f5f5f7;
+  --muted-foreground: #6e6e73;
+  --accent: #f5f5f7;
+  --accent-foreground: #1d1d1f;
+  --destructive: #e0281e;
+  --border: rgb(0 0 0 / 0.08);
+  --input: rgb(0 0 0 / 0.12);
+  --ring: rgb(0 113 227 / 0.55);
+  --chart-1: #0071e3;
+  --chart-2: #32ade6;
+  --chart-3: #34c759;
+  --chart-4: #ff9500;
+  --chart-5: #af52de;
+  --radius: 0.75rem;
+  --sidebar: rgb(246 246 248 / 0.72);
+  --sidebar-foreground: #1d1d1f;
+  --sidebar-primary: #0071e3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(0 0 0 / 0.06);
+  --sidebar-accent-foreground: #1d1d1f;
+  --sidebar-border: rgb(0 0 0 / 0.06);
+  --sidebar-ring: rgb(0 113 227 / 0.55);
+  /* Elevation: soft, wide, low-opacity — light that falls, not outlines */
+  /* A hairline edge (light catching the card) plus soft, wide, low-opacity shadow. */
+  --shadow-card:
+    0 0 0 1px rgb(0 0 0 / 0.035), 0 1px 2px rgb(0 0 0 / 0.03), 0 6px 16px rgb(17 24 64 / 0.04),
+    0 22px 48px -18px rgb(17 24 64 / 0.1);
+  --shadow-float:
+    0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 4px rgb(0 0 0 / 0.04),
+    0 18px 44px -12px rgb(40 40 120 / 0.22);
+  /* Brand spectrum used for the hero, primary actions and highlights. */
+  --brand-a: #0071e3;
+  --brand-b: #6e5ce6;
+  --brand-c: #d23ca8;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    position: relative;
+    isolation: isolate;
+    /* Slightly heavier than 400 so body copy never reads thin on Windows. */
+    font-weight: 450;
+    letter-spacing: -0.003em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Size-specific tracking: large type tightens, small type stays open. */
+  h1 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.028em;
+    line-height: 1.08;
+  }
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.018em;
+  }
+  .text-xs,
+  .text-\[11px\],
+  .text-\[12px\] {
+    letter-spacing: 0.005em;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: rgb(0 113 227 / 0.18);
+  }
+}
+
+/* ---------------------------------------------------------------- materials & motion */
+
+@layer components {
+  /* Translucent chrome: content scrolls underneath and stays faintly visible. */
+  .material {
+    background: rgb(246 246 248 / 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+  }
+  .material-thin {
+    background: rgb(255 255 255 / 0.66);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  /* Instant press feedback (pointer-down), released with a quick settle. */
+  .pressable {
+    transition:
+      transform 160ms var(--ease-apple),
+      background-color 160ms ease,
+      box-shadow 200ms ease;
+  }
+  .pressable:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+  /* Page content materialises: opacity + a short rise + a hint of blur clearing. */
+  .materialize > * > * {
+    animation: materialize 560ms var(--ease-apple) both;
+  }
+  .materialize > * > *:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .materialize > * > *:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .materialize > * > *:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .materialize > * > *:nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .materialize > * > *:nth-child(n + 6) {
+    animation-delay: 240ms;
+  }
+
+  /* One tasteful gradient, for the headline word only. */
+  .text-gradient {
+    background: linear-gradient(100deg, #0071e3 0%, #6e5ce6 45%, #d23ca8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ---------------------------------------------------------------- vivid layer */
+
+@layer components {
+  /* Ambient colour behind everything: soft light, not a pattern. Fixed, so content glides over it. */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .aurora::before,
+  .aurora::after {
+    content: "";
+    position: absolute;
+    width: 62vmax;
+    height: 62vmax;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    animation: drift 38s var(--ease-apple) infinite alternate;
+  }
+  .aurora::before {
+    top: -30vmax;
+    right: -16vmax;
+    background: radial-gradient(circle at 30% 30%, #c9d8ff 0%, #e6d9ff 40%, transparent 70%);
+  }
+  .aurora::after {
+    bottom: -34vmax;
+    left: -10vmax;
+    background: radial-gradient(circle at 60% 40%, #d7f3ff 0%, #ffe3f3 45%, transparent 72%);
+    animation-duration: 46s;
+    animation-direction: alternate-reverse;
+  }
+
+  /* Cards that respond: a short spring lift with a deeper shadow under the pointer. */
+  .lift {
+    transition:
+      transform 360ms var(--ease-apple),
+      box-shadow 360ms var(--ease-apple);
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Icon squircles with depth: top highlight, tinted drop shadow, gradient fill. */
+  .glyph {
+    position: relative;
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 4px 10px -3px var(--glyph-shadow, rgb(0 0 0 / 0.25));
+  }
+  .glyph-blue {
+    background: linear-gradient(145deg, #3a9bff, #0060d6);
+    --glyph-shadow: rgb(0 113 227 / 0.45);
+  }
+  .glyph-indigo {
+    background: linear-gradient(145deg, #8b7cff, #5a3fe0);
+    --glyph-shadow: rgb(110 92 230 / 0.45);
+  }
+  .glyph-cyan {
+    background: linear-gradient(145deg, #5ad0ff, #1e9ad6);
+    --glyph-shadow: rgb(50 173 230 / 0.45);
+  }
+  .glyph-green {
+    background: linear-gradient(145deg, #5ee08a, #24a548);
+    --glyph-shadow: rgb(52 199 89 / 0.45);
+  }
+  .glyph-orange {
+    background: linear-gradient(145deg, #ffb547, #f07800);
+    --glyph-shadow: rgb(255 149 0 / 0.45);
+  }
+  .glyph-purple {
+    background: linear-gradient(145deg, #cf7cf2, #9a3fd0);
+    --glyph-shadow: rgb(175 82 222 / 0.45);
+  }
+  .glyph-pink {
+    background: linear-gradient(145deg, #ff7ab8, #e0337f);
+    --glyph-shadow: rgb(224 51 127 / 0.45);
+  }
+  .glyph-red {
+    background: linear-gradient(145deg, #ff6f66, #e0281e);
+    --glyph-shadow: rgb(255 59 48 / 0.45);
+  }
+  .glyph-teal {
+    background: linear-gradient(145deg, #4fd0e0, #1f8da1);
+    --glyph-shadow: rgb(48 176 199 / 0.45);
+  }
+  .glyph-gray {
+    background: linear-gradient(145deg, #9a9aa0, #5c5c62);
+    --glyph-shadow: rgb(0 0 0 / 0.22);
+  }
+  .glyph-ink {
+    background: linear-gradient(145deg, #3a3a40, #111113);
+    --glyph-shadow: rgb(0 0 0 / 0.35);
+  }
+
+  /* Hero surface: white card washed with the brand spectrum, with a faint dot grid. */
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgb(110 92 230 / 0.16) 0%, transparent 50%),
+      radial-gradient(90% 120% at 0% 100%, rgb(0 113 227 / 0.12) 0%, transparent 55%),
+      radial-gradient(70% 90% at 85% 100%, rgb(210 60 168 / 0.1) 0%, transparent 60%),
+      rgb(255 255 255 / 0.78);
+    -webkit-backdrop-filter: saturate(160%) blur(20px);
+    backdrop-filter: saturate(160%) blur(20px);
+    box-shadow: var(--shadow-card);
+  }
+  .hero-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(17 24 64 / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(80% 90% at 80% 20%, #000 0%, transparent 75%);
+    pointer-events: none;
+  }
+
+  /* Primary action: brand gradient with a soft glow that grows on hover. */
+  .btn-glow {
+    background: linear-gradient(100deg, var(--brand-a) 0%, var(--brand-b) 100%) !important;
+    color: #fff !important;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 6px 18px -6px rgb(80 80 230 / 0.6);
+  }
+  .btn-glow:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 10px 28px -6px rgb(110 92 230 / 0.7);
+    filter: saturate(1.08) brightness(1.04);
+  }
+
+  /* Small live indicator. */
+  .pulse-dot {
+    position: relative;
+  }
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.35;
+    animation: pulse-ring 2.2s var(--ease-apple) infinite;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-6vmax, 4vmax, 0) scale(1.12);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  80%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes materialize {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .materialize > * > * {
+    animation: fade 200ms ease both;
+  }
+  .aurora::before,
+  .aurora::after,
+  .pulse-dot::after {
+    animation: none;
+  }
+  .lift:hover {
+    transform: none;
+  }
+  .pressable,
+  .pressable:active {
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .aurora {
+    display: none;
+  }
+  .hero-panel {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .material,
+  .material-thin {
+    background: #f6f6f8;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgb(0 0 0 / 0.3);
+    --muted-foreground: #48484a;
+  }
+}

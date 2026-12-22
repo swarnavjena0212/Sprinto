@@ -1,0 +1,10 @@
+# Never upload local secrets or environments to Railway.
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+tests/
+scripts/
+logs/

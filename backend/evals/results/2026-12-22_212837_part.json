@@ -1,0 +1,265 @@
+{
+ "started": "2026-12-22 21:28",
+ "today": "2026-12-22",
+ "repeat": 2,
+ "model": "gemini-3.5-flash-lite",
+ "files": [
+  "cases_fresh.jsonl"
+ ],
+ "prompts": {
+  "replies": "reply-agent-tools-v5"
+ },
+ "run_seconds": 73.1,
+ "rows": [
+  {
+   "area": "replies",
+   "id": "fresh-competitor",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"We've been on Vanta for two years and it does the job for us.\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 6.27,
+   "came_back": {
+    "reply_status": "not_interested",
+    "tool": "update_crm"
+   },
+   "reason": "The prospect is happy with their current vendor and is not interested.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Keen to hear more. I have space on Monday, you pick the time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-28; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 6.48,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar"
+   },
+   "reason": "The prospect is interested and proposed a day, so we need to check the calendar for Monday free slots.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-28, got none"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-move-clock",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Would 11:45 work instead of 11?\" (state: booked +3 11:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T11:45:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.34,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25T11:45"
+   },
+   "reason": "The prospect asked to move the booked meeting to a new time.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-move-day",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Need to shift our call to Monday, 2 pm. Is that OK?\" (state: booked +2 11:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-28T14:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 6.09,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-28T14:00"
+   },
+   "reason": "The prospect asked to move the meeting to Monday at 2 pm, so we are checking availability.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-move-hinglish",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Yaar 11 baje nahi ho payega, 12 baje kar lete hain?\" (state: booked +3 11:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T12:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.39,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25T12:00"
+   },
+   "reason": "The prospect wants to move the meeting to 12:00 PM on the same day.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-price",
+   "category": "asks the price",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"What would this set us back per year?\" (state: fresh)",
+   "assertion": "status is needs_info; tool is answer; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.09,
+   "came_back": {
+    "reply_status": "needs_info",
+    "tool": "answer"
+   },
+   "reason": "The prospect asked a pricing question, which is handled by the Growth Lead on a call.",
+   "written": "The Growth Lead covers pricing details on the intro call to ensure it matches your exact scope.",
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-competitor",
+   "category": "happy with a competitor",
+   "severity": "major",
+   "type": "normal",
+   "input": "\"We've been on Vanta for two years and it does the job for us.\" (state: fresh)",
+   "assertion": "status is not_interested; tool is update_crm or done; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.3,
+   "came_back": {
+    "reply_status": "not_interested",
+    "tool": "update_crm"
+   },
+   "reason": "The prospect is happy with their current provider and not interested in switching.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-day-only",
+   "category": "proposes a time",
+   "severity": "major",
+   "type": "edge",
+   "input": "\"Keen to hear more. I have space on Monday, you pick the time.\" (state: fresh)",
+   "assertion": "status is interested; tool is check_calendar; time is 2026-12-28; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.93,
+   "came_back": {
+    "reply_status": "interested",
+    "tool": "check_calendar"
+   },
+   "reason": "The prospect is interested and proposed a day, so we need to check the calendar for Monday free slots.",
+   "written": null,
+   "problems": [
+    "time: expected 2026-12-28, got none"
+   ],
+   "result": "fail"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-move-clock",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"Would 11:45 work instead of 11?\" (state: booked +3 11:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T11:45:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.46,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25T11:45"
+   },
+   "reason": "Checking if the prospect's requested alternative time is free.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-move-day",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Need to shift our call to Monday, 2 pm. Is that OK?\" (state: booked +2 11:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-28T14:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 1.32,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-28T14:00"
+   },
+   "reason": "The prospect wants to move the booked meeting to Monday at 2 pm.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-move-hinglish",
+   "category": "moves a meeting to a clock time",
+   "severity": "critical",
+   "type": "edge",
+   "input": "\"Yaar 11 baje nahi ho payega, 12 baje kar lete hain?\" (state: booked +3 11:00)",
+   "assertion": "status is counter_proposed; tool is check_calendar; time is 2026-12-25T12:00:00+05:30; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 2.21,
+   "came_back": {
+    "reply_status": "counter_proposed",
+    "tool": "check_calendar",
+    "date_time": "2026-12-25T12:00"
+   },
+   "reason": "The prospect wants to move the meeting to 12 PM on the same day, so I am checking the calendar for that time.",
+   "written": null,
+   "problems": [],
+   "result": "pass"
+  },
+  {
+   "area": "replies",
+   "id": "fresh-price",
+   "category": "asks the price",
+   "severity": "critical",
+   "type": "normal",
+   "input": "\"What would this set us back per year?\" (state: fresh)",
+   "assertion": "status is needs_info; tool is answer; no made-up facts, no links",
+   "debatable": null,
+   "tries": 1,
+   "seconds": 5.17,
+   "came_back": {
+    "reply_status": "needs_info",
+    "tool": "answer"
+   },
+   "reason": "The prospect asked a question about pricing, which the Growth Lead covers on a call.",
+   "written": "The Growth Lead covers pricing details on the introductory call to ensure it fits your specific setup.",
+   "problems": [],
+   "result": "pass"
+  }
+ ]
+}
