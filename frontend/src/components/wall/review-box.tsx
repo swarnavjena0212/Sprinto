@@ -10,23 +10,30 @@ import { ApiError } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import type { PipelineRun, RunTop } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
-import { Big, DemoOnly, Waiting } from "./bits";
+import { DemoOnly, Waiting } from "./bits";
 import { Box } from "./box-title";
 import { CountUp } from "./count-up";
 
 const isOpen = (t: RunTop) => t.draft_status !== "sent" && t.draft_status !== "rejected";
 
+/** The emails still to check. The line at the top of the page uses this too, so both always agree. */
+export const toReview = (run: PipelineRun | null | undefined) =>
+  (run?.top ?? []).filter((t) => t.draft_id && isOpen(t));
+
 /** Check it, change it, send it: the same steps and the same rules as the Home page. */
 export function ReviewBox({
   run,
+  sent,
   onChange,
 }: {
   run: PipelineRun | null | undefined;
+  /** Every email sent so far: the same number as on the line at the top. */
+  sent: number | undefined;
   onChange: () => Promise<void>;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const emails = (run?.top ?? []).filter((t) => t.draft_id);
-  const left = emails.filter(isOpen).length;
+  const left = toReview(run).length;
   const shown = emails.find((t) => t.draft_id === picked) ?? emails.find(isOpen) ?? emails[0];
   return (
     <Box
@@ -36,20 +43,17 @@ export function ReviewBox({
       tint="#e0337f"
       tall
       face={
-        emails.length > 0 && left === 0 ? (
-          <Big label="All sent">
-            <Check aria-hidden className="wall-pop size-20 text-emerald-600" strokeWidth={3} />
-          </Big>
-        ) : (
-          <>
-            <Big>
-              <CountUp value={run === undefined ? undefined : left} />
-            </Big>
+        <>
+          <dl className="grid w-full grid-cols-2 divide-x divide-slate-200">
+            <Count label="To review" value={run === undefined ? undefined : left} />
+            <Count label="Sent" value={sent} className="text-emerald-700!" />
+          </dl>
+          {left > 0 && (
             <span className="wall-send mt-4 flex h-10 items-center gap-2 rounded-full px-5 text-[16px] font-semibold text-white">
               <Send aria-hidden className="size-4" /> Review
             </span>
-          </>
-        )
+          )}
+        </>
       }
     >
       {!shown ? (
@@ -91,6 +95,25 @@ export function ReviewBox({
         </>
       )}
     </Box>
+  );
+}
+
+function Count({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: number | undefined;
+  className?: string;
+}) {
+  return (
+    <div className="flex flex-col-reverse items-center">
+      <dt className="mt-2 text-[17px] font-semibold text-slate-900">{label}</dt>
+      <dd className={cn("wall-big", className)}>
+        <CountUp value={value} />
+      </dd>
+    </div>
   );
 }
 

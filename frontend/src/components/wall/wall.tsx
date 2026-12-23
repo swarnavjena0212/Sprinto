@@ -16,7 +16,7 @@ import { Flow, type FlowCounts } from "./flow";
 import { LogBox } from "./log-box";
 import { MeetingsBox } from "./meetings-box";
 import { ReadingBox } from "./reading-box";
-import { ReviewBox } from "./review-box";
+import { ReviewBox, toReview } from "./review-box";
 import { actionLog, bubbles, readings, replySeconds } from "./story";
 import { useWall } from "./use-wall";
 
@@ -36,7 +36,7 @@ export function Wall() {
   const { run, fit, drafts, conversations, meetings, threads } = data;
 
   const running = run?.status === "running";
-  const waiting = drafts?.items.filter((d) => !["sent", "rejected", "failed"].includes(d.status));
+  const waiting = toReview(run).length;
   // Until its conversation is read, a reply is not known: show the number only when all are.
   const replied =
     conversations && threads.length >= Math.min(conversations.items.length, 20)
@@ -55,8 +55,8 @@ export function Wall() {
         ? "Reconnecting"
         : running
           ? STEP[run.step].text
-          : waiting?.length
-            ? `${waiting.length} email${waiting.length === 1 ? "" : "s"} to review`
+          : waiting
+            ? `${waiting} email${waiting === 1 ? "" : "s"} to review`
             : conversations?.items.some((c) =>
                   ["awaiting_reply", "times_offered"].includes(c.stage),
                 )
@@ -108,7 +108,7 @@ export function Wall() {
         {/* One big thing on each tile. The rest opens with a click. */}
         <div className="wall-grid">
           <CompaniesBox run={run} fits={data.fits} />
-          <ReviewBox run={run} onChange={refresh} />
+          <ReviewBox run={run} sent={sent} onChange={refresh} />
           <ChatBox items={bubbles(threads)} count={conversations?.items.length} />
           <ReadingBox latest={readings(threads)[0]} />
           <MeetingsBox items={meetings?.items} threads={threads} />
