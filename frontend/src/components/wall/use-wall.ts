@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api/endpoints";
 import type {
+  ApiAssessment,
   ContactsOverview,
   ConversationDetail,
   Conversations,
@@ -22,12 +23,14 @@ export interface WallData {
   conversations?: Conversations;
   meetings?: MeetingList;
   threads: ConversationDetail[];
+  /** Why each of the best companies fits, by company. */
+  fits: Record<string, ApiAssessment>;
   calls: AiCall[];
   /** All saved AI records have been read, so the total is complete. */
   costReady: boolean;
 }
 
-const EMPTY: WallData = { threads: [], calls: [], costReady: false };
+const EMPTY: WallData = { threads: [], fits: {}, calls: [], costReady: false };
 const PAUSE_MS = 5_000;
 const PAUSE_RUNNING_MS = 2_500;
 /** Slow-moving numbers and AI usage are read every third round. */
@@ -36,7 +39,7 @@ const AT_ONCE = 3;
 const MAX_THREADS = 20;
 
 /**
- * Keeps the wall up to date. It only ever reads: it never opens, starts or changes anything.
+ * Keeps the wall up to date. The loop only ever reads: it never opens, starts or changes anything.
  * One round starts after the last one ends, and nothing is read while the tab is hidden.
  */
 export function useWall() {
@@ -48,6 +51,7 @@ export function useWall() {
     const { signal } = stop;
     const done = new Map<string, AiCall[]>();
     const threads = new Map<string, ConversationDetail>();
+    const fits = new Map<string, ApiAssessment>();
     const merge = (part: Partial<WallData>) => {
       if (!signal.aborted) setData((d) => ({ ...d, ...part }));
     };
@@ -74,6 +78,20 @@ export function useWall() {
       merge({ threads: [...threads.values()].filter((t) => ids.has(t.id)) });
     }
 
+    /** Read once per run: a fit does not change after the run. */
+    async function readFits(run: PipelineRun) {
+      const key = (id: string) => `${run.id}:${id}`;
+      const missing = run.top.filter((t) => !fits.has(key(t.company_id)));
+      if (missing.length === 0) return;
+      await eachOf(missing, async ({ company_id }) => {
+        const fit = await api.getAssessment(company_id, signal);
+        if (fit) fits.set(key(company_id), fit);
+      });
+      merge({
+        fits: Object.fromEntries([...fits.values()].map((f) => [f.company_id, f])),
+      });
+    }
+
     async function eachOf<T>(items: T[], work: (item: T) => Promise<void>) {
       const queue = [...items];
       const worker = async () => {
@@ -95,6 +113,7 @@ export function useWall() {
         if (signal.aborted) return;
         setOnline([run, conversations, meetings, drafts].some((v) => v !== undefined));
         if (conversations) await readThreads(conversations);
+        if (run) await readFits(run);
 
         if (round % SLOW_EVERY === 0) {
           const [, fit, contacts] = await Promise.all([
@@ -119,8 +138,7 @@ export function useWall() {
               });
             },
           );
-          if (fit && contacts && drafts)
-            merge({ costReady: jobs.every((j) => done.has(j.key)) });
+          if (fit && contacts && drafts) merge({ costReady: jobs.every((j) => done.has(j.key)) });
         }
         await pause(run?.status === "running" ? PAUSE_RUNNING_MS : PAUSE_MS, signal);
       }
@@ -130,7 +148,17 @@ export function useWall() {
     return () => stop.abort();
   }, []);
 
-  return { data, online };
+  /** Right after an email is changed or sent, without waiting for the next round. */
+  const refresh = useCallback(async () => {
+    const [run, drafts] = await Promise.allSettled([api.latestRun(), api.outreachQueue({})]);
+    setData((d) => ({
+      ...d,
+      run: run.status === "fulfilled" ? run.value : d.run,
+      drafts: drafts.status === "fulfilled" ? drafts.value : d.drafts,
+    }));
+  }, []);
+
+  return { data, online, refresh };
 }
 
 const pause = (ms: number, signal: AbortSignal) =>

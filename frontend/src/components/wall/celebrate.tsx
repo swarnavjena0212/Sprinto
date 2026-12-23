@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  CalendarCheck,
-  CalendarX,
-  MessageCircleReply,
-  Send,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarCheck, CalendarX, MessageCircleReply, Send, type LucideIcon } from "lucide-react";
 
 export interface Milestones {
   sent?: number;
@@ -17,13 +11,18 @@ export interface Milestones {
 }
 
 /** Best news last: when several change at once, the last one is shown. */
-const NEWS: { key: keyof Milestones; text: string; icon: LucideIcon; color: string; party: boolean }[] =
-  [
-    { key: "cancelled", text: "Meeting cancelled", icon: CalendarX, color: "#e0281e", party: false },
-    { key: "sent", text: "Email sent", icon: Send, color: "#e0337f", party: true },
-    { key: "replied", text: "New reply", icon: MessageCircleReply, color: "#d97400", party: true },
-    { key: "booked", text: "Meeting booked", icon: CalendarCheck, color: "#248a3d", party: true },
-  ];
+const NEWS: {
+  key: keyof Milestones;
+  text: string;
+  icon: LucideIcon;
+  color: string;
+  party: boolean;
+}[] = [
+  { key: "cancelled", text: "Meeting cancelled", icon: CalendarX, color: "#e0281e", party: false },
+  { key: "sent", text: "Email sent", icon: Send, color: "#e0337f", party: true },
+  { key: "replied", text: "New reply", icon: MessageCircleReply, color: "#d97400", party: true },
+  { key: "booked", text: "Meeting booked", icon: CalendarCheck, color: "#248a3d", party: true },
+];
 const COLORS = ["#0071e3", "#6e5ce6", "#d23ca8", "#32ade6", "#34c759", "#ff9500"];
 const PIECES = 48;
 const SHOW_MS = 3_600;

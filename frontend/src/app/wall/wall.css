@@ -46,10 +46,24 @@ body:has(.wall) main {
   }
 }
 
-/* Same card as the rest of the app. */
+/* On a laptop or projector the page never scrolls; long lists scroll inside their box. */
+@media (min-width: 1200px) {
+  .wall-fit {
+    height: calc(100svh / var(--fit));
+    min-height: 780px;
+  }
+}
+
+/* Same card as the rest of the app, with a soft glow in the box's own colour. */
 .wall-box {
   border-radius: 24px;
-  background: #fff;
+  background:
+    radial-gradient(
+      120% 90px at 100% 0,
+      color-mix(in srgb, var(--tint, #fff) 16%, transparent),
+      transparent
+    ),
+    #fff;
   box-shadow: var(--shadow-card);
 }
 /* The Home page's greeting panel; it scrolls sideways on a phone. */
@@ -61,40 +75,117 @@ body:has(.wall) main {
   font-weight: 500;
   color: var(--color-slate-600);
 }
+.wall-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d2d2dc transparent;
+}
+
 .wall-big {
-  font-size: 56px;
+  font-size: 76px;
   line-height: 1;
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   color: var(--color-slate-900);
   font-variant-numeric: tabular-nums;
 }
 
+.wall-top,
 .wall-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  flex: 1;
   gap: 14px;
 }
+.wall-top > *,
 .wall-grid > * {
   min-width: 0;
 }
+.wall-tile {
+  min-height: 240px;
+  transition: transform 260ms var(--ease-apple);
+}
+.wall-tile:hover {
+  transform: translateY(-3px);
+}
+.wall-tile:active {
+  transform: scale(0.985);
+}
 @media (min-width: 700px) {
+  .wall-top,
   .wall-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wall-top > :first-child,
+  .wall-wide {
+    grid-column: 1 / -1;
   }
 }
 @media (min-width: 1200px) {
+  .wall-top {
+    flex-shrink: 0;
+    grid-template-columns: minmax(0, 1fr) 158px 214px;
+  }
+  .wall-top > :first-child {
+    grid-column: auto;
+  }
   .wall-grid {
-    grid-template-columns: 1.25fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
-  .wall-grid > :nth-child(1) {
-    grid-row: span 2;
-  }
-  .wall-grid > :nth-child(4) {
+  .wall-wide {
     grid-column: span 2;
   }
+  .wall-tile {
+    min-height: 0;
+  }
+}
+
+/* An opened tile, over the softly blurred dashboard. */
+.wall-veil {
+  background: rgb(29 29 45 / 0.35);
+  backdrop-filter: blur(14px);
+  animation: wall-fade 200ms ease-out;
+}
+.wall-open {
+  translate: 0 -50%;
+  animation: wall-open 320ms var(--ease-apple);
+}
+
+.wall-ring {
+  transition: stroke-dashoffset 1.1s var(--ease-apple);
+}
+.wall-ours {
+  background: linear-gradient(135deg, #0062c9, #5a3fe0);
+}
+.wall-send {
+  background: linear-gradient(100deg, #0062c9, #5a48dc 55%, #b52f91);
+  box-shadow: 0 10px 24px -10px #6e5ce6;
+  transition: transform 160ms var(--ease-apple);
+}
+.wall-send:active {
+  transform: scale(0.97);
+}
+/* The line that joins one step of the log to the next. */
+.wall-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: 2px;
+  left: 15px;
+  width: 2px;
+  border-radius: 2px;
+  background: #e6e6ee;
+}
+.wall-silent > div {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #1d1d1f;
+}
+.wall-silent > div > p {
+  color: #fff;
 }
 
 .wall-orb {
@@ -139,6 +230,17 @@ body:has(.wall) main {
   animation: wall-confetti 2.4s cubic-bezier(0.1, 0.8, 0.3, 1) both;
 }
 
+@keyframes wall-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wall-open {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
 @keyframes wall-pulse {
   from {
     transform: scale(1);
@@ -198,7 +300,12 @@ body:has(.wall) main {
   .wall-pop {
     animation: none;
   }
-  .wall-planet {
+  .wall-open {
+    animation-name: wall-fade;
+  }
+  .wall-planet,
+  .wall-tile,
+  .wall-ring {
     transition: none;
   }
   .wall-news {

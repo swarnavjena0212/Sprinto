@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Coins } from "lucide-react";
-import { BoxTitle } from "./box-title";
 import { COST_STEPS, money, type AiCall } from "./costs";
 import { CountUp } from "./count-up";
 
@@ -11,15 +10,7 @@ const H = 120;
 const PAD = 6;
 
 /** What the AI costs in total, growing call by call. Pointing at the line names each call. */
-export function CostBox({
-  calls,
-  ready,
-  companies,
-}: {
-  calls: AiCall[];
-  ready: boolean;
-  companies: number;
-}) {
+export function CostBox({ calls, ready }: { calls: AiCall[]; ready: boolean }) {
   const [hover, setHover] = useState<number | null>(null);
   const sorted = [...calls].sort((a, b) => a.at.localeCompare(b.at));
   const totals = sorted.reduce<number[]>((all, c) => [...all, (all.at(-1) ?? 0) + c.usd], []);
@@ -32,24 +23,20 @@ export function CostBox({
   const call = at === null ? undefined : sorted[at];
 
   return (
-    <section aria-label="AI cost" className="wall-box relative flex flex-col overflow-hidden">
-      <div className="flex items-end justify-between gap-4 px-5 pt-5">
-        <div>
-          <BoxTitle icon={Coins} glyph="glyph-blue">
-            Total AI cost
-          </BoxTitle>
-          <p className="wall-big mt-3">
-            {calls.length || ready ? <CountUp value={total} format={money} /> : "…"}
-          </p>
-        </div>
-        <p className="wall-note pb-1 text-right">
-          <span className="block text-[24px] font-semibold text-slate-900 tabular-nums">
-            {companies && calls.length ? money(total / companies) : "–"}
-          </span>
-          per company
+    <section
+      aria-label="AI cost"
+      className="wall-box relative flex flex-col overflow-hidden"
+      style={{ "--tint": "#6e5ce6" } as React.CSSProperties}
+    >
+      <div className="px-4 pt-4">
+        <h2 className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
+          <Coins aria-hidden className="size-4" /> AI cost
+        </h2>
+        <p className="mt-1.5 text-[34px] leading-none font-semibold tracking-[-0.03em] text-slate-900 tabular-nums">
+          {calls.length || ready ? <CountUp value={total} format={money} /> : "…"}
         </p>
       </div>
-      <div className="relative mt-3 min-h-24 flex-1">
+      <div className="relative mt-1 min-h-12 flex-1">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
@@ -97,7 +84,7 @@ export function CostBox({
         </svg>
         {at !== null && call && (
           <p
-            className="pointer-events-none absolute bottom-3 rounded-xl bg-slate-900 px-3 py-1.5 text-[14px] font-medium whitespace-nowrap text-white"
+            className="pointer-events-none absolute bottom-1.5 rounded-lg bg-slate-900 px-2.5 py-1 text-[12.5px] font-medium whitespace-nowrap text-white"
             style={
               at > totals.length / 2
                 ? { right: `${100 - (x(at + 1) / W) * 100 + 2}%` }
