@@ -23,13 +23,11 @@ export interface WallData {
   meetings?: MeetingList;
   threads: ConversationDetail[];
   calls: AiCall[];
-  /** Hunter.io email lookups. */
-  lookups: number;
   /** All saved AI records have been read, so the total is complete. */
   costReady: boolean;
 }
 
-const EMPTY: WallData = { threads: [], calls: [], lookups: 0, costReady: false };
+const EMPTY: WallData = { threads: [], calls: [], costReady: false };
 const PAUSE_MS = 5_000;
 const PAUSE_RUNNING_MS = 2_500;
 /** Slow-moving numbers and AI usage are read every third round. */
@@ -48,7 +46,7 @@ export function useWall() {
   useEffect(() => {
     const stop = new AbortController();
     const { signal } = stop;
-    const done = new Map<string, { calls: AiCall[]; lookups: number }>();
+    const done = new Map<string, AiCall[]>();
     const threads = new Map<string, ConversationDetail>();
     const merge = (part: Partial<WallData>) => {
       if (!signal.aborted) setData((d) => ({ ...d, ...part }));
@@ -111,12 +109,13 @@ export function useWall() {
           await eachOf(
             jobs.filter((j) => !done.has(j.key)),
             async (job) => {
-              const { calls, lookups = 0 } = await job.load();
-              done.set(job.key, { calls: calls.filter((c) => c !== null), lookups });
-              const all = [...done.values()];
+              const found = await job.load();
+              done.set(
+                job.key,
+                found.filter((c) => c !== null),
+              );
               merge({
-                calls: [...new Map(all.flatMap((d) => d.calls).map((c) => [c.id, c])).values()],
-                lookups: all.reduce((n, d) => n + d.lookups, 0),
+                calls: [...new Map([...done.values()].flat().map((c) => [c.id, c])).values()],
               });
             },
           );

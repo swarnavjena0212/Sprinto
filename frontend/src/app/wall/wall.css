@@ -1,0 +1,207 @@
+/* The live wall. Every rule needs .wall on the page, so no other page changes. */
+
+/* Its own tab, its own screen: no menu, no top bar. */
+body:has(.wall) :is(aside, header:not(.wall header)) {
+  display: none;
+}
+body:has(.wall) main {
+  max-width: none;
+  padding: 0;
+}
+
+.wall {
+  position: relative;
+  min-height: 100svh;
+}
+/* Everything on one screen: smaller on a short laptop screen, larger on a big one. */
+.wall-fit {
+  --fit: 1;
+  zoom: var(--fit);
+  min-height: calc(100svh / var(--fit));
+  max-width: calc(1800px / var(--fit));
+}
+@media (min-width: 1200px) and (max-height: 929px) {
+  .wall-fit {
+    --fit: 0.96;
+  }
+}
+@media (min-width: 1200px) and (max-height: 869px) {
+  .wall-fit {
+    --fit: 0.88;
+  }
+}
+@media (min-width: 1200px) and (max-height: 799px) {
+  .wall-fit {
+    --fit: 0.78;
+  }
+}
+@media (min-width: 1200px) and (max-height: 709px) {
+  .wall-fit {
+    --fit: 0.68;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1040px) {
+  .wall-fit {
+    --fit: 1.15;
+  }
+}
+
+/* Same card as the rest of the app. */
+.wall-box {
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+/* The Home page's greeting panel; it scrolls sideways on a phone. */
+.wall-flow {
+  overflow: auto hidden;
+}
+.wall-note {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-slate-600);
+}
+.wall-big {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--color-slate-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.wall-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  gap: 14px;
+}
+.wall-grid > * {
+  min-width: 0;
+}
+@media (min-width: 700px) {
+  .wall-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1200px) {
+  .wall-grid {
+    grid-template-columns: 1.25fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .wall-grid > :nth-child(1) {
+    grid-row: span 2;
+  }
+  .wall-grid > :nth-child(4) {
+    grid-column: span 2;
+  }
+}
+
+.wall-orb {
+  position: relative;
+  transition: transform 500ms var(--ease-apple);
+}
+.wall-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: wall-pulse 1.8s ease-out infinite;
+}
+.wall-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  animation: wall-blink 1.6s ease-in-out infinite alternate;
+}
+/* Glides when a score changes. */
+.wall-planet {
+  transition: transform 900ms var(--ease-apple);
+}
+.wall-breathe {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: wall-breathe 2.4s ease-in-out infinite alternate;
+}
+.wall-pop {
+  animation: wall-pop 520ms var(--ease-apple) both;
+}
+.wall-news {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  animation: wall-news 3.6s var(--ease-apple) both;
+}
+.wall-confetti {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  animation: wall-confetti 2.4s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+
+@keyframes wall-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes wall-blink {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes wall-breathe {
+  to {
+    transform: scale(1.05);
+  }
+}
+@keyframes wall-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes wall-news {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  12%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes wall-confetti {
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-sparks,
+  .wall-confetti,
+  .wall-pulse {
+    display: none;
+  }
+  .wall-dot,
+  .wall-breathe,
+  .wall-pop {
+    animation: none;
+  }
+  .wall-planet {
+    transition: none;
+  }
+  .wall-news {
+    animation-name: none;
+  }
+}

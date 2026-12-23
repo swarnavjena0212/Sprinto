@@ -8,15 +8,15 @@ import type {
   QualificationQueueItem,
 } from "@/lib/api/types";
 
-/** Where the AI was used. The order is the colour order of the charts. */
-export const COST_STEPS = [
-  { key: "fit", label: "Checking fit", color: "#0a84ff" },
-  { key: "people", label: "Finding people", color: "#30a46c" },
-  { key: "emails", label: "Writing emails", color: "#bf5af2" },
-  { key: "replies", label: "Reading replies", color: "#d9822b" },
-] as const;
+/** Where the AI was used. */
+export const COST_STEPS = {
+  fit: "Checking fit",
+  people: "Finding people",
+  emails: "Writing emails",
+  replies: "Reading replies",
+};
 
-export type CostStep = (typeof COST_STEPS)[number]["key"];
+export type CostStep = keyof typeof COST_STEPS;
 
 export interface AiCall {
   id: string;
@@ -69,7 +69,7 @@ function toCall(
 /** One saved record to read. `key` changes when there is something new behind it. */
 export interface CostJob {
   key: string;
-  load: () => Promise<{ calls: (AiCall | null)[]; lookups?: number }>;
+  load: () => Promise<(AiCall | null)[]>;
 }
 
 const fromAssessment = (a: ApiAssessment) =>
@@ -93,7 +93,7 @@ export function costJobs(
                 const full = await Promise.all(
                   byAi.map((a) => api.getAssessmentById(q.company_id, a.id)),
                 );
-                return { calls: full.map(fromAssessment) };
+                return full.map(fromAssessment);
               },
             },
           ]
@@ -105,7 +105,7 @@ export function costJobs(
         const draft = await api.getDraft(d.id);
         const { usage } = draft.generation_details as { usage?: Usage };
         const { generated_at, model_name } = draft.original;
-        return { calls: [toCall(`draft:${d.id}`, "emails", generated_at, usage, model_name)] };
+        return [toCall(`draft:${d.id}`, "emails", generated_at, usage, model_name)];
       },
     })),
     ...(contacts?.companies ?? [])
@@ -116,15 +116,11 @@ export function costJobs(
           const run = await api.getContactRun(c.company_id);
           const details = (run?.details ?? {}) as {
             interpretation?: { llm?: { usage?: Usage; model?: string } };
-            email?: { lookups?: unknown[] };
           };
           const llm = details.interpretation?.llm;
-          return {
-            calls: run
-              ? [toCall(`people:${run.id}`, "people", run.created_at, llm?.usage, llm?.model)]
-              : [],
-            lookups: details.email?.lookups?.length ?? 0,
-          };
+          return run
+            ? [toCall(`people:${run.id}`, "people", run.created_at, llm?.usage, llm?.model)]
+            : [];
         },
       })),
   ];
