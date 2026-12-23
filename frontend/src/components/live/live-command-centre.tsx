@@ -85,7 +85,9 @@ export function LiveCommandCentre() {
       {run.data !== undefined && (
         <TodoList
           meetings={meetings.data}
-          shownDrafts={run.data?.top.flatMap((t) => t.draft_id ?? []) ?? []}
+          shownDrafts={[...(run.data?.top ?? []), ...(run.data?.earlier ?? [])].flatMap(
+            (t) => t.draft_id ?? [],
+          )}
         />
       )}
 

@@ -14,7 +14,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-PROMPT_VERSION = "reply-agent-tools-v6"
+from app.outreach.voice import VOICE
+
+PROMPT_VERSION = "reply-agent-tools-v7"
 
 ToolName = Literal["check_calendar", "propose_time", "book_meeting", "answer", "update_crm", "hand_off", "done"]
 
@@ -106,6 +108,12 @@ Rules:
 - answer: for the answer tool (2–5 plain sentences) or a question answered with check_calendar/propose_time (1–3 sentences, without
   asking for a call: the times follow). No greeting, no sign-off, no links.
 - reason: one short sentence.
+
+How to write the `answer` text:
+""" + VOICE + """
+- Asked about price: "Pricing isn't something I can give you here, but I'll cover it properly on the call." Nothing more.
+- They use a competitor: "Fair question." Then one or two sentences on what Sprinto does, and that a short call is the
+  honest way to compare. Nothing about the competitor or people who use it.
 
 Product facts (the only ones you may state): Sprinto is software that automates compliance certification — SOC 2,
 ISO 27001 and GDPR — for SaaS companies. It connects to the systems a company already uses, collects audit evidence and

@@ -133,6 +133,8 @@ def broken_db_client():
 _SECRET_SETTINGS = ("gemini_api_key", "hunter_api_key", "resend_api_key", "smtp_host", "smtp_password",
                     "google_client_id", "google_client_secret", "google_refresh_token", "agent_reply_domain", "zoho_client_id", "zoho_client_secret",
                     "zoho_refresh_token")
+_HOURS = {"calendar_workdays": "mon,tue,wed,thu,fri", "calendar_day_start": "10:00", "calendar_day_end": "18:00",
+          "calendar_weekend_start": "", "calendar_weekend_end": ""}
 
 
 @pytest.fixture(autouse=True)
@@ -143,9 +145,13 @@ def _no_real_credentials():
     saved = {k: getattr(settings, k) for k in _SECRET_SETTINGS}
     for k in _SECRET_SETTINGS:
         setattr(settings, k, None)
+    # The Growth Lead's own free hours are in backend/.env too: tests use these instead.
+    hours = {k: getattr(settings, k) for k in _HOURS}
+    for k, v in _HOURS.items():
+        setattr(settings, k, v)
     addresses = settings.outreach_review_email, settings.outreach_company_email
     settings.outreach_review_email = settings.outreach_company_email = ""
     yield
     settings.outreach_review_email, settings.outreach_company_email = addresses
-    for k, v in saved.items():
+    for k, v in {**saved, **hours}.items():
         setattr(settings, k, v)

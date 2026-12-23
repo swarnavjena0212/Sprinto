@@ -1364,4 +1364,6 @@ export interface PipelineRun {
     read: boolean;
   }[];
   top: RunTop[];
+  /** Top companies of earlier searches, newest search first. */
+  earlier: RunTop[];
 }

@@ -119,6 +119,8 @@ def lay_out(body: str, *, sign_as: str | None = None) -> str:
     question, sign-off. No word changes. `sign_as` adds the sign-off when it was left out."""
     body = body.strip()
     signed = _SIGN_OFF.search(body)
+    if sign_as and not signed and body.endswith("\n" + sign_as):  # the name alone: it is added back with "Best,"
+        body = body[: -len(sign_as)].rstrip()
     if "\n" not in body:
         parts: list[str] = []
         if m := _GREETING.match(body):

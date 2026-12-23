@@ -261,6 +261,46 @@ def test_a_website_that_cannot_be_read_is_replaced(site):
     assert [t["domain"] for t in run["top"]] == ["charlie.io", "delta.io"]
 
 
+def test_spare_websites_are_read_at_the_same_time_and_the_extra_ones_left_out(site):
+    site.settings.run_company_count = 3
+    site.web.down.add("alpha.io")
+    run = site.open()
+    assert (run["status"], run["found"], run["read"], run["checked"]) == ("ready", 3, 3, 3)
+    assert {t["domain"] for t in run["top"]} == {"bravo.io", "charlie.io", "delta.io"}
+    assert site.hunter.calls.count("discover") <= 2  # one search, so no second round
+
+
+def test_a_new_search_keeps_the_earlier_top_companies(site):
+    site.settings.run_company_count, site.settings.run_spare_companies = 1, 0
+    first = site.open()
+    assert first["earlier"] == []
+    site.client.post("/api/v1/runs/start")
+    run = site.client.get("/api/v1/runs/latest").json()
+    assert run["id"] != first["id"] and run["top"][0]["domain"] != first["top"][0]["domain"]
+    kept = run["earlier"][0]
+    assert [kept[k] for k in ("domain", "draft_id", "subject", "body")] == [
+        first["top"][0][k] for k in ("domain", "draft_id", "subject", "body")]
+
+
+def test_an_earlier_company_can_be_edited_and_emailed_while_a_search_runs(site):
+    first = site.open()
+    app.dependency_overrides[pipeline.get_launcher] = lambda: lambda job: None  # the new search never finishes
+    site.client.post("/api/v1/runs/start")
+    run = site.client.get("/api/v1/runs/latest").json()
+    assert (run["status"], run["top"]) == ("running", [])
+    assert [t["domain"] for t in run["earlier"]] == [t["domain"] for t in first["top"]]
+    t, url = run["earlier"][0], f"/api/v1/outreach/drafts/{run['earlier'][0]['draft_id']}"
+    assert t["proof"]
+    r = site.client.post(f"{url}/edit", json={"subject": t["subject"], "body": t["body"].replace("Hi", "Hello", 1),
+                                              "base_version": t["version"]})
+    assert r.status_code == 200, r.text
+    before = len(site.sender.sent)
+    r = site.client.post(f"{url}/send-final", json={"confirm": True})
+    assert r.status_code == 200, r.text
+    assert len(site.sender.sent) == before + 1
+    assert site.client.get("/api/v1/runs/latest").json()["earlier"][0]["draft_status"] == "sent"
+
+
 def test_companies_gemini_was_too_busy_for_are_tried_again(site):
     site.ai.busy = 6
     run = site.open()
@@ -554,7 +594,8 @@ def test_a_mixed_reply_answered_then_interested_gets_times(sent):
     assert sent.thread("alpha.io").stage == "times_offered"
 
 
-@pytest.mark.parametrize("text", ["It costs $500 a month.", "See https://x.example", "We cut audit time by 80%."])
+@pytest.mark.parametrize("text", ["It costs $500 a month.", "See https://x.example", "We cut audit time by 80%.",
+                                  "A lot of teams we work with moved over from Vanta."])
 def test_an_answer_never_states_prices_links_or_figures(sent, text):
     n = len(sent.sender.sent)
     sent.judge("alpha.io", "How much?", ask("needs_info", "answer", answer=text), ask("needs_info", "hand_off"))
@@ -590,7 +631,20 @@ def test_move_by_15_minutes(sent):
     m = sent.db.get(Meeting, t.meeting_id)
     assert (m.original_start, m.current_start) == (three, three + timedelta(minutes=15)) and t.stage == "booked"
     assert sent.cal.starts == [three + timedelta(minutes=15)] and sent.cal.moves == 1  # one event, at the new time
-    assert "Moved to" in sent.sender.sent[-1]["body"]
+    assert "I've moved our call to" in sent.sender.sent[-1]["body"]
+    assert sent.sender.sent[-1]["subject"] == f"New time: {calendar.spoken(three + timedelta(minutes=15))}"
+
+
+def test_the_booking_email_says_when_and_a_reply_to_it_is_matched(sent):
+    three, sent.cal = a_working_slot(15), FakeGoogle()
+    book_at(sent, "alpha.io", three)
+    m, when = sent.sender.sent[-1], calendar.spoken(three)
+    assert m["subject"] == f"You're booked: {when}"
+    assert f"Great, you're booked for {when}. A Google Calendar invite is on its way." in m["body"]
+    t = sent.thread("alpha.io")  # without the private reply address, the subject alone still finds the conversation
+    mail = InboundEmail(id="x", sender=t.prospect_email, to=("someone@else.example",), subject=f"Re: {m['subject']}",
+                        body="Can we move it by 15 minutes?", message_id=None, received_at=datetime.now(UTC))
+    assert agent._match(sent.db, mail).id == t.id
 
 
 def test_move_by_15_into_another_appointment_offers_other_times(sent):
@@ -626,6 +680,10 @@ def test_a_meeting_sent_as_our_own_invite_is_moved_by_our_own_invite(sent):
 def test_gmail_wrapped_quote_header_is_removed():
     body = "APPROVE\n\nOn Tue, 22 Dec 2026 at 21:00, Growth Lead <\nonboarding@resend.dev> wrote:\n\n> Draft for Dana"
     assert strip_quoted(body) == "APPROVE"
+
+
+def test_a_name_without_best_is_signed_once():
+    assert lay_out("Hi Dana,\n\nWorth a call?\n\nSam", sign_as="Sam") == "Hi Dana,\n\nWorth a call?\n\nBest,\nSam"
 
 
 def test_a_one_paragraph_email_is_laid_out_without_changing_words():

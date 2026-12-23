@@ -46,9 +46,54 @@ def label(start: datetime, minutes: int, settings: Settings | None = None) -> st
     return f"{local:%a} {local.day} {local:%b}, {local:%H:%M}–{end:%H:%M} {local:%Z}"
 
 
+def spoken(start: datetime, settings: Settings | None = None) -> str:
+    """'Tuesday, 23 December at 11:00 am IST': how a person would write it in an email."""
+    local = start.astimezone(tz(settings))
+    clock = f"{local.hour % 12 or 12}:{local:%M} {'am' if local.hour < 12 else 'pm'}"
+    return f"{local:%A}, {local.day} {local:%B} at {clock} {local:%Z}"
+
+
 def _hhmm(value: str) -> time:
     h, m = value.split(":")
     return time(int(h), int(m))
+
+
+def _workdays(s: Settings) -> set[str]:
+    return {d.strip()[:3].lower() for d in s.calendar_workdays.split(",") if d.strip()}
+
+
+def open_hours(day: date, settings: Settings | None = None) -> tuple[datetime, datetime] | None:
+    """When meetings can start and must end on this day; None on a day off. Weekends can have their own hours."""
+    s = settings or get_settings()
+    if _DAYS[day.weekday()] not in _workdays(s):
+        return None
+    start, end = s.calendar_day_start, s.calendar_day_end
+    if day.weekday() >= 5 and s.calendar_weekend_start and s.calendar_weekend_end:
+        start, end = s.calendar_weekend_start, s.calendar_weekend_end
+    return datetime.combine(day, _hhmm(start), tz(s)), datetime.combine(day, _hhmm(end), tz(s))
+
+
+def _clock(value: str) -> str:
+    t = _hhmm(value)
+    return f"{t.hour % 12 or 12}{f':{t:%M}' if t.minute else ''} {'am' if t.hour < 12 else 'pm'}"
+
+
+def hours_text(settings: Settings | None = None) -> str:
+    """'weekdays from 3 pm to 5 pm and weekends from 11 am to 1 pm': the free hours, as said in an email."""
+    s = settings or get_settings()
+    days = _workdays(s)
+    week, weekend = [d for d in _DAYS[:5] if d in days], [d for d in _DAYS[5:] if d in days]
+    own = bool(s.calendar_weekend_start and s.calendar_weekend_end)
+    name = {"mon": "Mondays", "tue": "Tuesdays", "wed": "Wednesdays", "thu": "Thursdays", "fri": "Fridays",
+            "sat": "Saturdays", "sun": "Sundays"}
+    parts = []
+    if week:
+        parts.append(f"{'weekdays' if len(week) == 5 else ', '.join(name[d] for d in week)} from "
+                     f"{_clock(s.calendar_day_start)} to {_clock(s.calendar_day_end)}")
+    if weekend:
+        a, b = (s.calendar_weekend_start, s.calendar_weekend_end) if own else (s.calendar_day_start, s.calendar_day_end)
+        parts.append(f"{'weekends' if len(weekend) == 2 else name[weekend[0]]} from {_clock(a)} to {_clock(b)}")
+    return " and ".join(parts)
 
 
 BOOKABLE_DAYS = 30  # check_calendar refuses dates further out: not bookable yet
@@ -95,11 +140,9 @@ def check_time(db: Session, start: datetime, *, now: datetime, exclude_thread_id
     if start <= now or start > now + timedelta(days=BOOKABLE_DAYS):
         return "not_bookable", f"only times between now and {BOOKABLE_DAYS} days out can be booked"
     local = start.astimezone(tz(s))
-    workdays = {d.strip()[:3].lower() for d in s.calendar_workdays.split(",") if d.strip()}
-    day_start = datetime.combine(local.date(), _hhmm(s.calendar_day_start), tz(s))
-    day_end = datetime.combine(local.date(), _hhmm(s.calendar_day_end), tz(s))
-    if _DAYS[local.weekday()] not in workdays or local < day_start or local + timedelta(minutes=minutes) > day_end:
-        return "busy", f"outside working hours ({s.calendar_workdays} {s.calendar_day_start}–{s.calendar_day_end})"
+    hours = open_hours(local.date(), s)
+    if hours is None or local < hours[0] or local + timedelta(minutes=minutes) > hours[1]:
+        return "busy", f"outside the free hours ({hours_text(s)})"
     if start < now + timedelta(hours=s.calendar_min_notice_hours):
         return "busy", f"less than {s.calendar_min_notice_hours} h notice"
     if not is_free(db, start, minutes, exclude_thread_id=exclude_thread_id, exclude_meeting_id=exclude_meeting_id,
@@ -112,17 +155,16 @@ def candidates(now: datetime, settings: Settings | None = None) -> list[Slot]:
     """Every working-hours slot from the minimum notice to the horizon, in order."""
     s = settings or get_settings()
     zone = tz(s)
-    workdays = {d.strip()[:3].lower() for d in s.calendar_workdays.split(",") if d.strip()}
     step = timedelta(minutes=s.calendar_meeting_minutes)
     earliest = now + timedelta(hours=s.calendar_min_notice_hours)
     day0: date = now.astimezone(zone).date()
     out: list[Slot] = []
     for i in range(s.calendar_horizon_days + 1):
         day = day0 + timedelta(days=i)
-        if _DAYS[day.weekday()] not in workdays:
+        hours = open_hours(day, s)
+        if hours is None:
             continue
-        cur = datetime.combine(day, _hhmm(s.calendar_day_start), zone)
-        stop = datetime.combine(day, _hhmm(s.calendar_day_end), zone)
+        cur, stop = hours
         while cur + step <= stop:
             start = cur.astimezone(UTC)
             if start >= earliest:

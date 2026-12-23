@@ -174,7 +174,7 @@ def test_trace_lists_each_round_this_draft_taught(client, db, test_only):
     assert [r["round"] for r in trace["rounds"]] == [1, 2]
     assert trace["rounds"][0]["delta_score"] == 0 < trace["rounds"][1]["delta_score"]
     assert trace["inputs"] == [] and trace["reused_by"] == []
-    assert trace["prompt_version"] == "outreach-draft-v5" and trace["target_icp"]["persona"]
+    assert trace["prompt_version"] == "outreach-draft-v6" and trace["target_icp"]["persona"]
     assert trace["learns"] is True
 
 

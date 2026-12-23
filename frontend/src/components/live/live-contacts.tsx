@@ -6,10 +6,10 @@ import Link from "next/link";
 import { MailCheck, Building2, UserCheck, Users } from "lucide-react";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatTile } from "@/components/shared/stat-tile";
+import { CompanyLogo } from "@/components/shared/company-logo";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { api } from "@/lib/api/endpoints";
-import { DISCOVERY_STATUS_LABEL } from "@/lib/api/labels";
-import type { ContactsOverview } from "@/lib/api/types";
+import type { ContactsOverview, ContactsOverviewItem, OutreachStatus } from "@/lib/api/types";
 import { useApi } from "@/lib/api/use-api";
 import { EmptyState, ErrorState, LoadingState } from "./api-states";
 
@@ -53,8 +53,85 @@ export function ContactMetrics({ data }: { data: ContactsOverview }) {
   );
 }
 
+/** Where the first email to this person stands. */
+function EmailStatus({ status }: { status: OutreachStatus | null | undefined }) {
+  if (status === "sent") return <StatusBadge label="Email sent" tone="positive" />;
+  if (status === "failed") return <StatusBadge label="Email not sent" tone="negative" />;
+  if (status === "rejected") return <StatusBadge label="Email rejected" tone="neutral" />;
+  if (status) return <StatusBadge label="Email ready for you to check" tone="info" />;
+  return <StatusBadge label="No email yet" tone="neutral" />;
+}
+
+/** One line per company: the person and their email. Companies with nobody to email come last. */
+function CompanyContacts({
+  items,
+  emails,
+}: {
+  items: ContactsOverviewItem[];
+  emails: Map<string, OutreachStatus | null>;
+}) {
+  const found = items.filter((c) => c.recommended_contact);
+  const missing = items.filter((c) => !c.recommended_contact);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead className="text-left text-[13px] font-semibold text-slate-600">
+          <tr>
+            <th className="py-2 pr-4">Company</th>
+            <th className="py-2 pr-4">Best person to email</th>
+            <th className="py-2">First email</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {[...found, ...missing].map((c) => (
+            <tr key={c.company_id}>
+              <td className="py-3 pr-4">
+                <Link
+                  href={`/companies/${c.company_id}`}
+                  className="group flex items-center gap-3 outline-none"
+                >
+                  <CompanyLogo id={c.company_id} name={c.company_name} size="sm" />
+                  <span>
+                    <span className="block text-[16px] font-semibold text-slate-900 group-hover:text-indigo-700">
+                      {c.company_name}
+                    </span>
+                    <span className="block text-[14px] text-slate-600">{c.domain}</span>
+                  </span>
+                </Link>
+              </td>
+              <td className="py-3 pr-4">
+                {c.recommended_contact ? (
+                  <>
+                    <p className="text-[16px] font-semibold text-slate-900">
+                      {c.recommended_contact}
+                    </p>
+                    <p className="text-[14px] text-slate-600">{c.recommended_title}</p>
+                  </>
+                ) : (
+                  <p className="text-[15px] text-slate-600">No right person found yet</p>
+                )}
+              </td>
+              <td className="py-3">
+                {c.recommended_contact ? (
+                  <EmailStatus status={emails.get(c.company_id)} />
+                ) : (
+                  <span className="text-slate-500">—</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function LiveContacts() {
   const overview = useContactsOverview();
+  const run = useApi("contacts-emails", (s) => api.latestRun(s));
+  // Both, so nobody sees "No email yet" for a moment while the emails load.
+  const loading = overview.status === "loading" || run.status === "loading";
+  const drafts = run.data ? [...run.data.top, ...run.data.earlier] : [];
   return (
     <div className="space-y-6">
       <LiveHero
@@ -66,11 +143,11 @@ export function LiveContacts() {
       >
         The best person to email at each company.
       </LiveHero>
-      {overview.status === "loading" && <LoadingState />}
+      {loading && <LoadingState />}
       {overview.status === "error" && (
         <ErrorState error={overview.error} onRetry={overview.reload} />
       )}
-      {overview.status === "success" && (
+      {overview.status === "success" && !loading && (
         <>
           {overview.data.companies.length > 0 && <ContactMetrics data={overview.data} />}
           {overview.data.companies.length === 0 ? (
@@ -81,58 +158,11 @@ export function LiveContacts() {
               </Link>
             </EmptyState>
           ) : (
-            <SectionCard className="min-w-0" title="Companies">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-left text-xs font-bold text-slate-500 uppercase">
-                    <tr>
-                      <th className="py-2 pr-3">Company</th>
-                      <th className="py-2 pr-3">Recommended contact</th>
-                      <th className="py-2">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {overview.data.companies.map((c) => (
-                      <tr key={c.company_id}>
-                        <td className="py-2 pr-3">
-                          <Link
-                            href={`/companies/${c.company_id}`}
-                            className="font-semibold text-indigo-700 hover:underline"
-                          >
-                            {c.company_name}
-                          </Link>
-                          <p className="text-xs text-slate-500">{c.domain}</p>
-                        </td>
-                        <td className="py-2 pr-3">
-                          {c.recommended_contact ? (
-                            <>
-                              <p className="font-medium text-slate-900">{c.recommended_contact}</p>
-                              <p className="text-xs text-slate-500">
-                                {c.recommended_title}
-                                {c.recommended_by === "reviewer" && " · chosen by reviewer"}
-                              </p>
-                            </>
-                          ) : (
-                            <span className="text-slate-500">None identified</span>
-                          )}
-                        </td>
-                        <td className="py-2">
-                          <StatusBadge
-                            label={DISCOVERY_STATUS_LABEL[c.discovery_status] ?? c.discovery_status}
-                            tone={
-                              c.discovery_status === "completed"
-                                ? "positive"
-                                : c.discovery_status === "failed"
-                                  ? "negative"
-                                  : "warning"
-                            }
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <SectionCard className="min-w-0" title="Who to email at each company">
+              <CompanyContacts
+                items={overview.data.companies}
+                emails={new Map(drafts.map((d) => [d.company_id, d.draft_status]))}
+              />
             </SectionCard>
           )}
         </>

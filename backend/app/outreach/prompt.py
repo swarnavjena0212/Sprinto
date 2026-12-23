@@ -11,7 +11,9 @@ import json
 
 from pydantic import BaseModel, Field
 
-PROMPT_VERSION = "outreach-draft-v5"
+from app.outreach.voice import VOICE
+
+PROMPT_VERSION = "outreach-draft-v6"
 
 SYSTEM = """You write a first cold email from a Growth Lead at Sprinto to one decision-maker at a SaaS company.
 
@@ -29,8 +31,9 @@ Rules:
 - Do not claim that the company has a compliance problem; connect what the evidence shows to why it can matter.
 - Keep the pitch short: one or two sentences on what Sprinto does, relevant to the evidence.
 - End with one low-friction call to action (for example a short call), phrased as a question.
-- Plain text. 70–160 words in the body. No placeholders, no brackets, no markdown, no emojis.
-- Greet the recipient by first name. Sign off with the sender name given in the CONTEXT.
+- Plain text. 60–110 words in the body. No placeholders, no brackets, no markdown, no emojis.
+- Greet the recipient by first name. End with "Best," on its own line, then the sender
+  name given in the CONTEXT.
 - Cite the evidence labels (e.g. "E2") you relied on in `cited_evidence`.
 - In `claims`, list every fact the body states about the recipient's company: `phrase` is the exact words copied from
   your body (3 to 15 words, only the fact itself), `evidence` is the one label whose excerpt says it. The reader is
@@ -38,9 +41,22 @@ Rules:
   email. Do not list what you say about Sprinto, or the call to action.
 - Subject line: under 70 characters, specific, no clickbait, no ALL CAPS.
 
+""" + VOICE + """
+- The shape of a good one (an invented company; copy the feel, never the words or facts):
+  "Hi Priya,
+
+  Your site says Northwind now sells to hospitals. That usually means longer security questionnaires, and someone on
+  your team answering them by hand.
+
+  Sprinto takes that work off you. It connects to the systems you already use, collects the evidence for SOC 2 and ISO
+  27001, and keeps checking it.
+
+  Worth a short call to see if it fits? If the timing's off, that's fine too."
+- Always start with "Hi" and their first name on its own line.
+
 Learning from the Growth Lead (feedback loop):
 - `style_guide` (when present) is how the Growth Lead writes, learned from their own changes. It applies to every
-  company: write the email the way they would. Follow every rule in it, also where it differs from the length, tone,
+  company: write the email the way they would. Follow every rule in it, also where it differs from the voice, length, tone,
   opening, call to action or sign-off described above, and where a learning below differs from it. If it gives a word
   limit, count every word, greeting and sign-off included, and cut until the email is under it. It never changes
   the rules on facts, evidence and placeholders.

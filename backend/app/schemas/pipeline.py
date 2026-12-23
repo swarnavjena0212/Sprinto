@@ -85,6 +85,7 @@ class RunOut(ApiModel):
     company_email_set: bool
     companies: list[RunCompany]
     top: list[RunTop]
+    earlier: list[RunTop] = Field(description="Top companies of earlier searches, newest search first")
 
 
 class FeedbackIn(ApiModel):

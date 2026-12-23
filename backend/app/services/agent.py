@@ -45,7 +45,7 @@ def config() -> AgentConfig:
         ai_configured=bool((s.gemini_api_key or "").strip()), poll_seconds=s.agent_poll_seconds,
         reply_window_hours=s.agent_reply_window_hours, slot_window_hours=s.agent_slot_window_hours,
         max_slot_rounds=s.agent_max_slot_rounds,
-        calendar={"timezone": s.calendar_timezone, "hours": f"{s.calendar_day_start}–{s.calendar_day_end}",
+        calendar={"timezone": s.calendar_timezone, "hours": calendar.hours_text(s),
                   "workdays": s.calendar_workdays, "meeting_minutes": s.calendar_meeting_minutes,
                   "source": "google" if google_configured(s) else "app"},
         crm="zoho" if zoho_configured(s) else "app")
@@ -138,7 +138,7 @@ def tool_cards() -> list[dict]:
 def calendar_preview(db: Session) -> CalendarOut:
     s = get_settings()
     slots = calendar.check_calendar(db, now=datetime.now(UTC), count=6)
-    return CalendarOut(timezone=s.calendar_timezone, working_hours=f"{s.calendar_day_start}–{s.calendar_day_end}",
+    return CalendarOut(timezone=s.calendar_timezone, working_hours=calendar.hours_text(s),
                        workdays=s.calendar_workdays, meeting_minutes=s.calendar_meeting_minutes,
                        next_free=[{"label": chr(65 + i), "start": x.start, "minutes": x.minutes,
                                    "text": calendar.label(x.start, x.minutes)} for i, x in enumerate(slots)])

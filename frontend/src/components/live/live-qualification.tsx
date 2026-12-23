@@ -22,6 +22,7 @@ import type { QualificationQueueItem } from "@/lib/api/types";
 import { useApi } from "@/lib/api/use-api";
 import { cn } from "@/lib/utils";
 import { EmptyState, ErrorState, LoadingState } from "./api-states";
+import { ScoreReason } from "./score-reason";
 
 /** Counts shown above the table, all derived from the rows the backend returned. */
 function summarise(rows: QualificationQueueItem[]) {
@@ -89,9 +90,7 @@ export function LiveQualification() {
             </Link>
           </Button>
         }
-      >
-        The AI compares each company with Sprinto&apos;s ideal customer. You decide.
-      </LiveHero>
+      />
 
       {counts && counts.total > 0 && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -133,6 +132,9 @@ export function LiveQualification() {
                 <thead>
                   <tr className="text-left text-[12px] font-semibold text-slate-500">
                     <th className="min-w-[240px] px-3 pb-1.5">Company</th>
+                    <th className="px-3 pb-1.5">
+                      <span className="sr-only">Why this score</span>
+                    </th>
                     <th className="px-3 pb-1.5">Result</th>
                     <th className="px-3 pb-1.5">Score</th>
                     <th className="px-3 pb-1.5">Your decision</th>
@@ -160,6 +162,11 @@ export function LiveQualification() {
                             </span>
                           </span>
                         </Link>
+                      </td>
+                      <td className="px-3 py-3">
+                        {r.assessment && (
+                          <ScoreReason companyId={r.company_id} name={r.company_name} />
+                        )}
                       </td>
                       <td className="px-3 py-3">
                         <AiStatus r={r} />

@@ -164,6 +164,9 @@ class Settings(BaseSettings):
     # ---- The automatic run: opening the website the first time starts it (POST /runs/open).
     run_auto_start: bool = True
     run_company_count: int = Field(default=20, ge=1, le=50)
+    # Extra websites read at the same time, because many block robots. The first `run_company_count` that work are kept.
+    run_spare_companies: int = Field(default=10, ge=0, le=50)
+    run_read_workers: int = Field(default=12, ge=1, le=12)
     run_shortlist_size: int = Field(default=3, ge=1, le=10)
     # Companies whose people are looked up before giving up on filling the shortlist (each costs Hunter credits).
     run_max_contact_lookups: int = Field(default=5, ge=1, le=20)
@@ -209,6 +212,9 @@ class Settings(BaseSettings):
     calendar_workdays: str = "mon,tue,wed,thu,fri"
     calendar_day_start: str = Field(default="10:00", pattern=r"^\d{2}:\d{2}$")
     calendar_day_end: str = Field(default="18:00", pattern=r"^\d{2}:\d{2}$")
+    # Saturday and Sunday can have their own hours. Empty: a weekend day in CALENDAR_WORKDAYS uses the hours above.
+    calendar_weekend_start: str = Field(default="", pattern=r"^(\d{2}:\d{2})?$")
+    calendar_weekend_end: str = Field(default="", pattern=r"^(\d{2}:\d{2})?$")
     calendar_meeting_minutes: int = Field(default=30, ge=10, le=240)
     calendar_min_notice_hours: int = Field(default=24, ge=0, le=24 * 14)
     calendar_horizon_days: int = Field(default=10, ge=1, le=60)

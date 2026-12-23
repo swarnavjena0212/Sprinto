@@ -14,7 +14,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -45,6 +45,7 @@ _BASE = {"industry": {"include": ["Software Development"]}, "headcount": ["51-20
 SEARCHES = ({**_BASE, "keywords": {"include": ["saas", "enterprise", "security"], "match": "all"}},
             {**_BASE, "keywords": {"include": ["saas", "enterprise"], "match": "all"}})
 READ_ROUNDS = 4  # companies whose website cannot be read are replaced, at most this many times
+MAX_EARLIER = 30  # top companies of earlier searches kept on the page
 AI_PASSES = 4  # a company Gemini was too busy for is tried again, after a pause
 AI_PAUSE_S = 20.0
 _AI_BUSY = ("The AI provider rate-limited", "The AI provider is unavailable")
@@ -200,28 +201,32 @@ def execute(run_id: uuid.UUID, deps: Deps) -> None:
 
 
 def _readable_companies(run_id: uuid.UUID, deps: Deps) -> list[uuid.UUID]:
-    """20 companies whose websites could be read. Many sites block robots or time out; those are replaced by the next
-    companies of the same search. When the search has no more, the run goes on with what it has."""
+    """The companies of this run, with websites that could be read. Many sites block robots or time out, so spare
+    companies are read at the same time and the first ones that work are kept. When the search has no more, the run
+    goes on with what it has."""
+    s = get_settings()
+    count = s.run_company_count
     with deps.session_factory() as db:
         run = db.get(PipelineRun, run_id)
         ids = [uuid.UUID(x) for x in run.company_ids]
         if run.shortlist:  # a restart after the top 3 were picked
             return ids
-    for _ in range(READ_ROUNDS):
+    for rounds_left in range(READ_ROUNDS, -1, -1):
+        finished: set[uuid.UUID] = set()
         if ids:
             _save(deps, run_id, step=RunStep.RESEARCH.value)
-            _research(ids, deps)
+            finished = _research(ids, deps, enough=count)
         with deps.session_factory() as db:
             good = _read_ids(db, ids)
-        keep = [i for i in ids if i in good]
-        missing = get_settings().run_company_count - len(keep)
-        new = _find(deps, missing) if missing > 0 else []
+        keep = sorted((i for i in ids if i in good), key=lambda i: i not in finished)[:count]
+        missing = count - len(keep)
+        new = _find(deps, missing + s.run_spare_companies) if missing > 0 and rounds_left else []
         if not new:
+            ids = [*keep, *(i for i in ids if i not in good)][:count]
+            _save(deps, run_id, company_ids=[str(i) for i in ids])
             break
         ids = keep + new
         _save(deps, run_id, company_ids=[str(i) for i in ids])
-    else:
-        _research(ids, deps)
     if not ids:
         raise _Stop("Hunter.io returned no new companies for this ICP.")
     return ids
@@ -265,28 +270,56 @@ def _find(deps: Deps, count: int) -> list[uuid.UUID]:
         return [r.company_id for r in result.results if r.company_id]
 
 
-def _research(ids: list[uuid.UUID], deps: Deps) -> None:
-    """Read the websites, and score each company as soon as its own is read."""
+def _research(ids: list[uuid.UUID], deps: Deps, enough: int) -> set[uuid.UUID]:
+    """Read the websites, and score each company as soon as its own is read. Stops waiting once `enough` are done:
+    slow sites finish on their own and are left out. Returns the companies that were read in time."""
     active = [s.value for s in ExecutionStatus if not s.is_terminal]
     with deps.session_factory() as db:
+        done = _read_ids(db, ids)
         rows = db.execute(select(WorkflowExecution.id, WorkflowExecution.company_id).where(
             WorkflowExecution.company_id.in_(ids), WorkflowExecution.workflow_name == DISCOVERY_WORKFLOW,
             WorkflowExecution.status.in_(active))).all()
     todo = [x for x, _cid in rows]
+    stop = threading.Event()
 
-    def one(row) -> None:
+    def one(row) -> uuid.UUID | None:
+        if stop.is_set():
+            _skip_reading(row[0], deps)
+            return None
         run_execution(row[0], session_factory=deps.session_factory, fetcher_factory=deps.fetcher_factory)
+        if stop.is_set():
+            return None
         _score(row[1], deps)
+        with deps.session_factory() as db:
+            return next(iter(_read_ids(db, [row[1]])), None)
 
-    with ThreadPoolExecutor(get_settings().discovery_concurrency, thread_name_prefix="run-research") as pool:
-        list(pool.map(one, rows))
+    pool = ThreadPoolExecutor(get_settings().run_read_workers, thread_name_prefix="run-research")
+    try:
+        for future in as_completed([pool.submit(one, row) for row in rows]):
+            if (cid := future.result()) is not None:
+                done.add(cid)
+            if len(done) >= enough:
+                return done
+    finally:
+        stop.set()
+        pool.shutdown(wait=False)
     deadline = time.monotonic() + 180  # sites that startup recovery is already reading
     while time.monotonic() < deadline:
         with deps.session_factory() as db:
             if not db.scalar(select(func.count()).select_from(WorkflowExecution).where(
                     WorkflowExecution.id.in_(todo), WorkflowExecution.status.in_(active))):
-                return
+                break
         time.sleep(2)
+    return done
+
+
+def _skip_reading(execution_id: uuid.UUID, deps: Deps) -> None:
+    """A spare company that was not needed: its website is never opened."""
+    with deps.session_factory() as db:
+        ex = db.scalar(select(WorkflowExecution).where(WorkflowExecution.id == execution_id).with_for_update())
+        if ex is not None and ex.status == ExecutionStatus.QUEUED.value:
+            ex.status, ex.completed_at = ExecutionStatus.CANCELLED.value, datetime.now(UTC)
+            db.commit()
 
 
 def _score(cid: uuid.UUID, deps: Deps) -> None:
@@ -367,15 +400,11 @@ def _shortlist(run_id: uuid.UUID, ids: list[uuid.UUID], deps: Deps) -> None:
         raise _Stop("None of these companies is a clear fit. Start a new run to look at other ones.")
     with_email: list[uuid.UUID] = []
     without: list[uuid.UUID] = []
-    # The best few at once; the ones after them only if a place is still open, because each lookup costs credits.
-    size = s.run_shortlist_size
-    for group in (order[:size], order[size:]):
-        if len(with_email) >= size or not group:
-            break
-        with ThreadPoolExecutor(size, thread_name_prefix="run-people") as pool:
-            for cid, person in zip(group, pool.map(lambda c: _person(c, deps), group)):
-                if person is not None:
-                    (with_email if person.email else without).append(cid)
+    # All at once: someone is often missing at one of the best three, and a second round would double the wait.
+    with ThreadPoolExecutor(len(order), thread_name_prefix="run-people") as pool:
+        for cid, person in zip(order, pool.map(lambda c: _person(c, deps), order)):
+            if person is not None:
+                (with_email if person.email else without).append(cid)
     chosen = (with_email + without)[: s.run_shortlist_size]
     chosen.sort(key=order.index)
     if not chosen:
@@ -497,6 +526,75 @@ def _history(db: Session, draft_id: uuid.UUID) -> list[dict]:
                   key=lambda x: x["at"], reverse=True)
 
 
+def _top(db: Session, c: Company, a: IcpAssessment | None, draft_id: str | None, rules: list[str], *,
+         restyle: bool) -> dict:
+    """One chosen company: its score, the person and the email as they stand now."""
+    item = {"company_id": c.id, "name": c.name, "domain": c.domain, "score": a.icp_score if a else None,
+            "why": a.explanation if a else None, "draft_id": draft_id, "contact_name": None,
+            "contact_title": None, "email": None, "draft_status": None, "version": 0, "subject": None,
+            "body": None, "previews": 0, "last_feedback": None, "disagreement": None, "times_changed": 0,
+            "history": [], "in_my_style": False, "can_restyle": False, "proof": []}
+    d = db.get(OutreachDraft, uuid.UUID(draft_id)) if draft_id else None
+    if d is not None:
+        current = outreach._current(db, d)
+        fb = db.scalar(select(DraftFeedback).where(DraftFeedback.draft_id == d.id)
+                       .order_by(DraftFeedback.created_at.desc()).limit(1))
+        disagreement, times = draft_review.disagreement(db, d.id)
+        item.update(
+            disagreement=disagreement, times_changed=times, history=_history(db, d.id),
+            proof=proof.of(d.generation_details, current.body, d.recipient_name),
+            in_my_style=bool((d.generation_details or {}).get("style_rules")),
+            can_restyle=restyle and _can_restyle(d, current.version_number, rules),
+            contact_name=d.recipient_name, contact_title=d.recipient_title, email=d.recipient_email,
+            draft_status=d.status, version=current.version_number, subject=current.subject, body=current.body,
+            previews=db.scalar(select(func.count()).select_from(DraftPreview).where(
+                DraftPreview.draft_id == d.id, DraftPreview.status == "sent")),
+            last_feedback=None if fb is None else {"action": fb.action, "message": fb.message,
+                                                   "result": fb.result, "channel": fb.channel,
+                                                   "at": fb.created_at})
+    else:
+        person = contacts.recommendation(db, c.id).recommended_contact
+        if person is not None:
+            item.update(contact_name=person.full_name, contact_title=person.job_title, email=person.email)
+    return item
+
+
+_seen: dict[str | None, tuple[tuple, dict]] = {}  # draft id -> (what it looked like, what the page shows)
+
+
+def _earlier(db: Session, run: PipelineRun, rules: list[str]) -> list[dict]:
+    """The top companies of earlier searches, newest search first. A new search adds to them, it never replaces them."""
+    rows: dict[uuid.UUID, str | None] = {}
+    now = {row["company_id"] for row in run.shortlist}
+    for shortlist in db.scalars(select(PipelineRun.shortlist).where(PipelineRun.id != run.id)
+                                .order_by(PipelineRun.created_at.desc())):
+        for row in shortlist or []:
+            if row["company_id"] not in now:
+                rows.setdefault(uuid.UUID(row["company_id"]), row["draft_id"])
+    ids = list(rows)[:MAX_EARLIER]
+    if not ids:
+        return []
+    found = {c.id: (c, a) for c, a in ranked(db, ids)}
+    restyle = run.status != RunStatus.RUNNING.value
+    # The page asks every few seconds: an email is read again only after something about it changed.
+    count = lambda model: select(func.count()).select_from(model).where(  # noqa: E731
+        model.draft_id == OutreachDraft.id).correlate(OutreachDraft).scalar_subquery()
+    marks = {str(m[0]): tuple(m[1:]) for m in db.execute(select(
+        OutreachDraft.id, OutreachDraft.status, count(OutreachDraftVersion), count(DraftFeedback),
+        select(func.count()).where(DraftPreview.draft_id == OutreachDraft.id, DraftPreview.status == "sent")
+        .correlate(OutreachDraft).scalar_subquery()).where(OutreachDraft.id.in_([d for d in rows.values() if d])))}
+    out = []
+    for i in ids:
+        if i not in found:
+            continue
+        c, a = found[i]
+        mark = (marks.get(rows[i]), c.name, a.id, tuple(rules), restyle)
+        if mark[0] is None or _seen.get(rows[i], (None,))[0] != mark:
+            _seen[rows[i]] = (mark, _top(db, c, a, rows[i], rules, restyle=restyle))
+        out.append(_seen[rows[i]][1])
+    return out
+
+
 def out(db: Session, run: PipelineRun | None) -> dict | None:
     if run is None:
         return None
@@ -511,43 +609,18 @@ def out(db: Session, run: PipelineRun | None) -> dict | None:
     top = []
     for row in run.shortlist:
         cid = uuid.UUID(row["company_id"])
-        a, c = scored.get(cid), companies.get(cid)
-        if c is None:
-            continue
-        item = {"company_id": cid, "name": c.name, "domain": c.domain, "score": a.icp_score if a else None,
-                "why": a.explanation if a else None, "draft_id": row["draft_id"], "contact_name": None,
-                "contact_title": None, "email": None, "draft_status": None, "version": 0, "subject": None,
-                "body": None, "previews": 0, "last_feedback": None, "disagreement": None, "times_changed": 0,
-                "history": [], "in_my_style": False, "can_restyle": False, "proof": []}
-        d = db.get(OutreachDraft, uuid.UUID(row["draft_id"])) if row["draft_id"] else None
-        if d is not None:
-            current = outreach._current(db, d)
-            fb = db.scalar(select(DraftFeedback).where(DraftFeedback.draft_id == d.id)
-                           .order_by(DraftFeedback.created_at.desc()).limit(1))
-            disagreement, times = draft_review.disagreement(db, d.id)
-            item.update(
-                disagreement=disagreement, times_changed=times, history=_history(db, d.id),
-                proof=proof.of(d.generation_details, current.body, d.recipient_name),
-                in_my_style=bool((d.generation_details or {}).get("style_rules")),
-                can_restyle=run.status != RunStatus.RUNNING.value and _can_restyle(d, current.version_number, rules),
-                contact_name=d.recipient_name, contact_title=d.recipient_title, email=d.recipient_email,
-                draft_status=d.status, version=current.version_number, subject=current.subject, body=current.body,
-                previews=db.scalar(select(func.count()).select_from(DraftPreview).where(
-                    DraftPreview.draft_id == d.id, DraftPreview.status == "sent")),
-                last_feedback=None if fb is None else {"action": fb.action, "message": fb.message,
-                                                       "result": fb.result, "channel": fb.channel,
-                                                       "at": fb.created_at})
-        else:
-            person = contacts.recommendation(db, cid).recommended_contact
-            if person is not None:
-                item.update(contact_name=person.full_name, contact_title=person.job_title, email=person.email)
-        top.append(item)
+        if (c := companies.get(cid)) is not None:
+            top.append(_top(db, c, scored.get(cid), row["draft_id"], rules,
+                            restyle=run.status != RunStatus.RUNNING.value))
     s = get_settings()
+    # Spare companies are read too while the run is going; the page counts up to the number asked for.
+    shown = s.run_company_count if run.status == RunStatus.RUNNING.value else len(ids)
     return {
         "id": run.id, "status": run.status, "step": run.step, "error": run.error, "notes": run.notes,
         "started_at": run.created_at, "completed_at": run.completed_at, "target": s.run_company_count,
-        "found": len(ids), "read": len(read), "checked": len(scored),
+        "found": min(len(ids), shown), "read": min(len(read), shown), "checked": min(len(scored), shown),
         "style": {"rules": rules, "learned_from": guide.learned_from, "updated_at": guide.created_at} if guide else None,
+        "earlier": _earlier(db, run, rules),
         "all_sent": bool(top) and all(t["draft_status"] == OutreachStatus.SENT for t in top),
         "company_email_set": bool(s.company_email) or s.outreach_send_mode != "test_only",
         "companies": [{"company_id": c.id, "name": c.name, "domain": c.domain, "score": a.icp_score,

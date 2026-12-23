@@ -5,7 +5,7 @@ import type { RunTop } from "@/lib/api/types";
 type Item = RunTop["proof"][number];
 
 /** Opens the page at the quoted words: Chrome scrolls to them and highlights them. */
-function linkTo({ url, quote }: Item): string {
+export function linkTo({ url, quote }: Pick<Item, "url" | "quote">): string {
   const words = quote.replace(/…$/, "").trim().split(/\s+/);
   const part = (w: string[]) => encodeURIComponent(w.join(" ")).replaceAll("-", "%2D");
   const text =

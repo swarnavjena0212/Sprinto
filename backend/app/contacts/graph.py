@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import uuid
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from typing import Any, TypedDict
 
@@ -144,7 +145,8 @@ def build_graph(session_factory: sessionmaker, provider: LLMProvider | None, fet
         enrichment = _enrichment(state)
         adapters = (adapters_factory(enrichment) if adapters_factory
                     else default_adapters(enrichment, settings.contact_max_pages))
-        results = [run_adapter(a, state["company"], ctx_src) for a in adapters]
+        with ThreadPoolExecutor(len(adapters), thread_name_prefix="contact-source") as pool:  # independent sources
+            results = list(pool.map(lambda a: run_adapter(a, state["company"], ctx_src), adapters))
         items, summary = [], []
         with session_factory() as db:
             for r in results:

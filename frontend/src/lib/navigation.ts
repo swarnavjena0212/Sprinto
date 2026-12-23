@@ -100,36 +100,6 @@ export const NAV_ITEMS: NavItem[] = [
     phase: 4,
   },
   {
-    href: "/contacts",
-    label: "Contacts",
-    group: "Reach out",
-    icon: Users,
-    status: "functional",
-    purpose:
-      "Find the right person at each company using the POC hierarchy: Compliance / Security → CTO → CEO.",
-    willShow: [
-      "Recommended contact per company, with why, responsibilities, evidence and uncertainty",
-      "Email status exactly as Hunter.io's verifier reported it (Verified / Invalid / Accept-all / Unknown / Unavailable)",
-      "Companies where no suitable contact was found, and reviewer decisions in the audit trail",
-    ],
-    phase: 6,
-  },
-  {
-    href: "/outreach",
-    label: "Emails",
-    group: "Reach out",
-    icon: MailCheck,
-    status: "functional",
-    purpose:
-      "Read, edit and approve every AI-drafted first email. Nothing is sent until you approve a version and confirm.",
-    willShow: [
-      "The email queue: every draft with recipient, status and disagreement score",
-      "The original AI draft next to your edited version, with real text differences",
-      "A transparent disagreement score and the full history of drafts, edits, approvals and sends",
-    ],
-    phase: 8,
-  },
-  {
     href: "/conversations",
     label: "Conversations",
     group: "Book",
@@ -160,6 +130,36 @@ export const NAV_ITEMS: NavItem[] = [
     phase: null,
   },
   {
+    href: "/contacts",
+    label: "Contacts",
+    group: "Reach out",
+    icon: Users,
+    status: "functional",
+    purpose:
+      "Find the right person at each company using the POC hierarchy: Compliance / Security → CTO → CEO.",
+    willShow: [
+      "Recommended contact per company, with why, responsibilities, evidence and uncertainty",
+      "Email status exactly as Hunter.io's verifier reported it (Verified / Invalid / Accept-all / Unknown / Unavailable)",
+      "Companies where no suitable contact was found, and reviewer decisions in the audit trail",
+    ],
+    phase: 6,
+  },
+  {
+    href: "/outreach",
+    label: "Emails",
+    group: "Reach out",
+    icon: MailCheck,
+    status: "functional",
+    purpose:
+      "Read, edit and approve every AI-drafted first email. Nothing is sent until you approve a version and confirm.",
+    willShow: [
+      "The email queue: every draft with recipient, status and disagreement score",
+      "The original AI draft next to your edited version, with real text differences",
+      "A transparent disagreement score and the full history of drafts, edits, approvals and sends",
+    ],
+    phase: 8,
+  },
+  {
     href: "/activity",
     label: "Agent Activity",
     icon: Activity,
@@ -188,7 +188,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-/** The pages a user can work in today, in workflow order. */
+/** The pages a user can work in today, in menu order. */
 export const MENU_ITEMS = NAV_ITEMS.filter((n) => n.status === "functional");
 
 export function findNavItem(href: string): NavItem | undefined {

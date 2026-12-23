@@ -435,6 +435,26 @@ def test_check_calendar_date_rules(db):
         assert lt.weekday() < 5 and lt.hour >= 10 and (lt + timedelta(minutes=30)).hour <= 18
 
 
+def test_weekends_have_their_own_free_hours(world, monkeypatch):
+    s = get_settings()
+    for k, v in {"workdays": "mon,tue,wed,thu,fri,sat,sun", "day_start": "15:00", "day_end": "17:00",
+                 "weekend_start": "11:00", "weekend_end": "13:00"}.items():
+        monkeypatch.setattr(s, f"calendar_{k}", v)
+    assert calendar.hours_text() == "weekdays from 3 pm to 5 pm and weekends from 11 am to 1 pm"
+    now, seen = datetime.now(UTC), {True: set(), False: set()}
+    for c in calendar.candidates(now):
+        lt = c.start.astimezone(calendar.tz())
+        seen[lt.weekday() >= 5].add(f"{lt:%H:%M}")
+        assert calendar.check_time(world.db, c.start, now=now)[0] == "free"
+    assert seen == {True: {"11:00", "11:30", "12:00", "12:30"}, False: {"15:00", "15:30", "16:00", "16:30"}}
+    day = next(c.start.astimezone(calendar.tz()) for c in calendar.candidates(now)[8:] if
+               c.start.astimezone(calendar.tz()).weekday() >= 5)
+    assert calendar.check_time(world.db, day.replace(hour=15).astimezone(UTC), now=now)[0] == "busy"
+    world.say("Happy to talk.", ask("interested", "check_calendar"))
+    body = world.sender.sent[-1]["body"]
+    assert "I'm free on weekdays from 3 pm to 5 pm and weekends from 11 am to 1 pm (IST)" in body
+
+
 def test_reply_token_and_body_cleanup():
     assert reply_token((f"r-abc123def456@{DOMAIN}",), DOMAIN) == "abc123def456"
     assert reply_token(("r-abc123def456@other.example",), DOMAIN) is None

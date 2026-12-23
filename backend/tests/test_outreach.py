@@ -169,7 +169,7 @@ def test_generated_draft_appears_in_queue_with_immutable_original(client, db):
     assert item["status"] == "awaiting_review"
 
     d = client.get(f"/api/v1/outreach/drafts/{item['id']}").json()
-    assert d["original"]["body"] == ORIGINAL_BODY and d["original"]["prompt_version"] == "outreach-draft-v5"
+    assert d["original"]["body"] == ORIGINAL_BODY and d["original"]["prompt_version"] == "outreach-draft-v6"
     assert d["current"]["version_number"] == 0 and d["versions"] == []
     cited = d["generation_details"]["cited_evidence"]
     assert cited and all(c["evidence_id"] and c["source_url"].startswith("https://") for c in cited)

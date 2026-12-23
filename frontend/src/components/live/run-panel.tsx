@@ -113,6 +113,7 @@ export function RunPanel({ run }: { run: RunState }) {
     <>
       {data.status !== "ready" && <Progress run={data} state={run} />}
       {data.status !== "running" && data.top.length > 0 && <TopCompanies run={data} state={run} />}
+      {data.earlier.length > 0 && <EarlierCompanies run={data} state={run} />}
       {data.companies.length > 0 && <AllCompanies run={data} />}
     </>
   );
@@ -253,6 +254,32 @@ function TopCompanies({ run, state }: { run: PipelineRun; state: RunState }) {
         ))}
       </ol>
       <YourStyle style={run.style} learning={learning} />
+    </SectionCard>
+  );
+}
+
+/** The top companies of earlier searches. A new search adds to them, it never replaces them. */
+function EarlierCompanies({ run, state }: { run: PipelineRun; state: RunState }) {
+  return (
+    <SectionCard
+      title="Top companies from earlier searches"
+      description="They stay here when you find more companies."
+    >
+      <ol className="divide-y divide-slate-200/80">
+        {run.earlier.map((t, i) => (
+          <TopRow
+            key={t.company_id}
+            top={t}
+            rank={run.top.length + i + 1}
+            canSend={run.company_email_set}
+            onChange={state.refresh}
+            onSent={async () => {
+              await api.learnStyle().catch(() => {}); // the next email sent learns from this one too
+              await state.refresh();
+            }}
+          />
+        ))}
+      </ol>
     </SectionCard>
   );
 }

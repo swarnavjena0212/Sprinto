@@ -254,13 +254,14 @@ class ToolFailed(Exception):
         self.message, self.transient = message, transient
 
 
-def _send(ctx: Ctx, *, body: str, what: str, attachments: list[Attachment] | None = None) -> None:
+def _send(ctx: Ctx, *, body: str, what: str, attachments: list[Attachment] | None = None,
+          subject: str | None = None) -> None:
     t, s = ctx.t, get_settings()
     if s.outreach_send_mode == "test_only" and t.prospect_email not in {
             e.lower() for e in s.outreach_test_recipient_list}:
         raise ToolFailed(f"Sending is in test-only mode and {t.prospect_email} is not one of your test "
                          "addresses.", transient=False)
-    subj = t.subject if t.subject.lower().startswith("re:") else f"Re: {t.subject}"
+    subj = subject or (t.subject if t.subject.lower().startswith("re:") else f"Re: {t.subject}")
     headers = {"In-Reply-To": t.last_message_id, "References": t.last_message_id} if t.last_message_id else None
     r = ctx.sender.send(to_email=t.prospect_email, to_name=t.prospect_name, subject=subj, body=body,
                         reply_to=t.reply_to, headers=headers, attachments=attachments)
@@ -351,13 +352,18 @@ def tool_propose_time(ctx: Ctx, st: dict, results: list[dict], answer: str | Non
     checked = _last(results, "check_calendar")
     slots = (checked or {}).get("result", {}).get("free_slots", [])[: s.calendar_slots_offered]
     offered = [{"label": chr(65 + i), **x} for i, x in enumerate(slots)]
-    intro = ("Thanks. Here are the closest times I have to what you suggested:" if st["reply_round"] else
-             "Thanks for getting back to me. Here are a few times that work on my side:")
+    ask = f"Would {'any of these' if len(offered) > 1 else 'this'} work for a {s.calendar_meeting_minutes}-minute call?"
     lines = "\n".join(f"  {o['label']})  {o['text']}" for o in offered)
     if answer:
-        intro = f"{answer}\n\nHere are a few times that work on my side:"
-    body = (f"Hi {_first_name(ctx.t)},\n\n{intro}\n\n{lines}\n\nJust reply with the letter or the time that "
-            f"suits you, or suggest another time and I'll find something close.\n\nBest,\n{s.outreach_sender_name}")
+        intro = f"{answer}\n\n{ask}"
+    elif st["reply_round"] or st["meeting_status"] == "confirmed":
+        intro = f"No problem at all, happy to work around your schedule. Here are my closest free slots. {ask}"
+    else:
+        intro = f"Thanks for getting back to us. {ask}"
+    zone = f"{ctx.now.astimezone(calendar.tz()):%Z}"
+    body = (f"Hi {_first_name(ctx.t)},\n\n{intro}\n\n{lines}\n\nJust reply with the letter that suits you best.\n\n"
+            f"If you'd prefer another time, I'm free on {calendar.hours_text()} ({zone}). Feel free to tell me what works "
+            f"for you; I'm open to hearing from you as well.\n\nBest,\n{s.outreach_sender_name}")
     _send(ctx, body=body, what="times email")
     st["times_proposed"] = offered
     if st["meeting_status"] != "confirmed":  # moving a booked meeting keeps it booked until the new time is agreed
@@ -376,8 +382,16 @@ _PRICE_CLAIM = re.compile(r"\b(pric\w+|costs?|fees?)\b[^.?!]*\b(depend\w*|based 
                           r"custom\w*|affordable|cheap\w*|lower|competitive|flexible|per (user|month|year))\b", re.I)
 
 
+# Seen in a test: "A lot of teams we work with moved over from Vanta". It knows no customers, so that is invented too.
+_CUSTOMER_CLAIM = re.compile(
+    r"\b(teams|companies|customers|clients|businesses|people|startups)\b[^.?!]{0,40}\b(we work with|we've (worked|helped)|we "
+    r"have (worked|helped)|tell us|told us|love us|(moved|switched|migrated|came|come)( over)? (from|to))\b|"
+    r"\b(our|other|many|most|several) (customers|clients)\b|\bI(?:'ve| have) (seen|helped|worked with)\b", re.I)
+
+
 def _not_in_facts(text: str) -> bool:
-    return bool(_NOT_IN_FACTS.search(text) or _PRICE_CLAIM.search(text))
+    text = text.replace("\u2019", "'")
+    return bool(_NOT_IN_FACTS.search(text) or _PRICE_CLAIM.search(text) or _CUSTOMER_CLAIM.search(text))
 
 
 def tool_answer(ctx: Ctx, st: dict, text: str) -> dict:
@@ -400,7 +414,11 @@ def tool_book_meeting(ctx: Ctx, st: dict, slot: dict) -> dict:
     existing = db.get(Meeting, t.meeting_id) if t.meeting_id else None
     title = existing.title if existing else f"{s.calendar_meeting_title} ({company.name})"
     description = f"{s.calendar_meeting_title} between {s.outreach_sender_name} and {t.prospect_name}."
-    verb = "Moved to" if existing else "Booked"
+    when = calendar.spoken(start)
+    good_news = (f"No problem at all, I've moved our call to {when}." if existing else f"Great, you're booked for {when}.")
+    subject = f"{"New time" if existing else "You're booked"}: {when}"
+    closing = (f"If anything changes, just reply here and we'll find another time.\n\nLooking forward to speaking with "
+               f"you.\n\nBest,\n{s.outreach_sender_name}")
 
     event = st.get("calendar_event")
     ours = existing is not None and not event and "invite_sequence" in st  # our own invite is moved by our own invite
@@ -425,11 +443,10 @@ def tool_book_meeting(ctx: Ctx, st: dict, slot: dict) -> dict:
         st.update(calendar_event=b.event_id, join_link=b.join_url or st.get("join_link"))
         meeting_id = existing.id if existing else uuid.uuid4()
         join = f"\n\nJoin link: {st['join_link']}" if st.get("join_link") else ""
-        body = (f"Hi {_first_name(t)},\n\n{verb}: {slot['text']}. Google Calendar has sent you the "
-                f"{'updated ' if existing else ''}invite.{join}\n\nNeed a different time? Just reply to this email."
-                f"\n\nLooking forward to it.\n\nBest,\n{s.outreach_sender_name}")
+        body = (f"Hi {_first_name(t)},\n\n{good_news} {'An updated' if existing else 'A'} Google Calendar invite is on "
+                f"its way.{join}\n\n{closing}")
         try:  # the invite already went out from Google; a failed confirmation must not undo the booking
-            _send(ctx, body=body, what="booking confirmation")
+            _send(ctx, body=body, what="booking confirmation", subject=subject)
         except ToolFailed as exc:
             _event(db, t, K.ERROR, f"Booking confirmation email not sent ({exc.message}); Google already sent the "
                                    "invite.")
@@ -442,11 +459,10 @@ def tool_book_meeting(ctx: Ctx, st: dict, slot: dict) -> dict:
             description=description, organizer_name=s.outreach_sender_name,
             organizer_email=getattr(ctx.sender, "from_email", "") or "", attendee_name=t.prospect_name,
             attendee_email=t.prospect_email)
-        body = (f"Hi {_first_name(t)},\n\n{verb}: {slot['text']}. The calendar invite is attached; accept it to "
-                f"{'update' if existing else 'add'} the call in your calendar.\n\nLooking forward to it.\n\n"
-                f"Best,\n{s.outreach_sender_name}")
+        body = (f"Hi {_first_name(t)},\n\n{good_news} The {'updated ' if existing else ''}calendar invite is attached; "
+                f"just accept it.\n\n{closing}")
         # The invite is the irreversible part: send it first, then write the booking it announced.
-        _send(ctx, body=body, what="updated calendar invite" if existing else "calendar invite", attachments=[
+        _send(ctx, body=body, what="updated calendar invite" if existing else "calendar invite", subject=subject, attachments=[
             Attachment("invite.ics", ics.encode(), "text/calendar; method=REQUEST")])
         st["invite_sequence"] = sequence
         invite = "ics"
@@ -597,8 +613,8 @@ def build_graph(ctx: Ctx):
             elif st["reply_status"] == "not_interested":
                 refusal = "the prospect is not interested"
             elif _not_in_facts(text):
-                refusal = ("no prices, percentages or links, and nothing about what the price depends on: say only that "
-                           "the Growth Lead covers it on the call")
+                refusal = ("no prices, percentages or links, nothing about what the price depends on (say only that you "
+                           "will cover it on the call), and nothing about Sprinto's customers or their results")
         elif tool == "propose_time":
             checked = _last(results, "check_calendar")
             if not checked or not checked["result"].get("free_slots"):
@@ -777,7 +793,9 @@ def _match(db: Session, email: InboundEmail) -> OutreachThread | None:
     if len(live) <= 1:
         return live[0] if live else None
     topic = lambda x: re.sub(r"^((re|fwd?|aw)\s*:\s*)+", "", x.strip(), flags=re.I).lower()  # noqa: E731
-    same = [t for t in live if topic(t.subject) == topic(email.subject)]
+    sent = lambda t: db.scalars(select(ThreadEvent.details).where(ThreadEvent.thread_id == t.id,  # noqa: E731
+                                                                    ThreadEvent.kind == K.EMAIL_OUT.value))
+    same = [t for t in live if topic(email.subject) in {topic(t.subject), *(topic(d.get("subject") or "") for d in sent(t) if d)}]
     return same[0] if len(same) == 1 else None
 
 
