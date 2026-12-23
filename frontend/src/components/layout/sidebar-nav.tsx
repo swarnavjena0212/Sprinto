@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, Suspense } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { MENU_ITEMS } from "@/lib/navigation";
 import { sectionColor } from "@/lib/section-colors";
@@ -45,6 +46,7 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
             )}
             <Link
               href={item.href}
+              target={item.newTab ? "_blank" : undefined}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
@@ -63,6 +65,12 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
                 <Icon className="size-[14px]" strokeWidth={2.2} />
               </span>
               <span className="truncate">{item.label}</span>
+              {item.newTab && (
+                <>
+                  <ArrowUpRight className="ml-auto size-3.5 text-slate-500" aria-hidden />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </>
+              )}
             </Link>
           </Fragment>
         );

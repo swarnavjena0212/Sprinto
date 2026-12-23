@@ -94,10 +94,11 @@ export function RunPanel({ run }: { run: RunState }) {
   if (data === undefined)
     return (
       <SectionCard title="Finding companies for you">
-        {run.error ? (
+        {/* Slow is not broken: it asks again by itself every few seconds. */}
+        {run.error && run.error.kind !== "timeout" ? (
           <ErrorState error={run.error} onRetry={run.reopen} />
         ) : (
-          <LoadingState label="Starting…" />
+          <LoadingState label={run.error ? "Still loading…" : "Starting…"} />
         )}
       </SectionCard>
     );

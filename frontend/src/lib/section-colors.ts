@@ -19,6 +19,7 @@ export const SECTION_COLORS: Record<string, SectionColor> = {
   "/contacts": { chip: "glyph glyph-purple", soft: "bg-violet-50 text-violet-700" },
   "/outreach": { chip: "glyph glyph-pink", soft: "bg-rose-50 text-rose-700" },
   "/meetings": { chip: "glyph glyph-indigo", soft: "bg-indigo-50 text-indigo-700" },
+  "/wall": { chip: "glyph glyph-orange", soft: "bg-amber-50 text-amber-700" },
   "/activity": { chip: "glyph glyph-orange", soft: "bg-amber-50 text-amber-700" },
   "/settings": { chip: "glyph glyph-gray", soft: "bg-slate-100 text-slate-700" },
 };

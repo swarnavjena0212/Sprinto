@@ -57,7 +57,7 @@ export function LiveCommandCentre() {
   return (
     <div className="space-y-6">
       <section className="hero-panel px-6 pt-8 pb-7 sm:px-10 sm:pt-10 sm:pb-9">
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
             <h1 className="text-[36px] leading-[1.08] font-semibold text-slate-900 sm:text-[46px]">
               {greeting.hello}

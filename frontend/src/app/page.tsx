@@ -13,7 +13,6 @@ import { LiveCommandCentre } from "@/components/live/live-command-centre";
 import { ModeView } from "@/components/live/mode-view";
 import { SectionCard } from "@/components/shared/section-card";
 import { SampleTag } from "@/components/shared/status-badge";
-import { OpenWallButton } from "@/components/wall/open-wall-button";
 import {
   getActivity,
   getCompanies,
@@ -31,20 +30,7 @@ export const metadata = { title: "Home" };
  * dashboard. ModeView renders exactly one of them.
  */
 export default function CommandCentrePage() {
-  return (
-    <ModeView
-      live={
-        <div className="relative">
-          {/* Sits in the free corner of the greeting; above it on a phone. */}
-          <div className="mb-4 sm:absolute sm:z-10 sm:top-8 sm:right-10 sm:mb-0">
-            <OpenWallButton />
-          </div>
-          <LiveCommandCentre />
-        </div>
-      }
-      demo={<DemoCommandCentre />}
-    />
-  );
+  return <ModeView live={<LiveCommandCentre />} demo={<DemoCommandCentre />} />;
 }
 
 function DemoCommandCentre() {

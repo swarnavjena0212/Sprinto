@@ -8,6 +8,7 @@ import {
   MessagesSquare,
   Radar,
   Settings,
+  Sparkles,
   TrendingUp,
   Users,
   type LucideIcon,
@@ -28,6 +29,8 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   status: NavStatus;
+  /** Full screen without the menu, so it opens in its own tab. */
+  newTab?: boolean;
   /** Shown on placeholder pages. */
   purpose: string;
   willShow: string[];
@@ -158,6 +161,17 @@ export const NAV_ITEMS: NavItem[] = [
       "A transparent disagreement score and the full history of drafts, edits, approvals and sends",
     ],
     phase: 8,
+  },
+  {
+    href: "/wall",
+    label: "Live dashboard",
+    group: "Reach out",
+    icon: Sparkles,
+    status: "functional",
+    newTab: true,
+    purpose: "See everything the agent is doing, on one full screen.",
+    willShow: [],
+    phase: null,
   },
   {
     href: "/activity",
